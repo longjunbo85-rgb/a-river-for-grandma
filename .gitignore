@@ -1,0 +1,12 @@
+/work/
+/perspective-pilot.html
+/assets/dongxi-dusk-boy.webp
+/assets/dongxi-dusk.webp
+/assets/dongxi-lantern-steps.webp
+/assets/dongxi-market-print.webp
+/assets/dongxi-reunion.webp
+/assets/dongxi-under-one-umbrella.webp
+node_modules/
+.env*
+Thumbs.db
+.DS_Store

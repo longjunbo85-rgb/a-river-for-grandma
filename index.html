@@ -1,0 +1,3303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>给外婆留一条江</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+      background: #101b24;
+      color: #f3ead8;
+      --muted: #c7d5d2;
+      --line: #a7a89660;
+      --accent: #f4c587;
+      --serif: "Songti SC", "STSong", "SimSun", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101b24;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #0b151dc7, #0b1823aa 23%, #0a1723b5 62%, #0e1923),
+        radial-gradient(ellipse at 68% 22%, transparent, #08131caa 78%), url('assets/dongxi-blue-hour.webp') center 46% / cover;
+      pointer-events: none;
+    }
+    main { position: relative; width: min(100%, 1190px); margin: 0 auto; padding: 24px clamp(14px, 4vw, 38px) 30px; }
+
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 11px 18px; padding-bottom: 17px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, #dba976b8, #9fc8bd64 50%, #9fc8bd20) 1; }
+    .location { display: inline-block; margin: 0 0 8px; padding: 4px 9px; background: linear-gradient(110deg, #ac5945, #713730); border: 1px solid #c17a62; box-shadow: inset 0 0 0 2px #542c2966; color: #fff1d6; font: 700 .79rem/1.3 var(--serif); letter-spacing: .13em; }
+    h1 {
+      margin: 0;
+      font: 700 clamp(1.75rem, 5vw, 3.48rem)/1.12 var(--serif);
+      letter-spacing: .075em;
+      color: #fff1d6;
+      text-shadow: 0 2px 3px #08131a, 0 0 28px #e7ad6c36;
+    }
+    .chapter-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; }
+    .chapter-head { display: flex; align-items: center; justify-content: space-between; gap: 7px 12px; }
+    .view-switch { flex: 0 0 auto; min-height: 36px; padding: 4px 10px; color: #e2dfc6; background: #1a3640; font-size: .84rem; }
+    .view-switch[aria-pressed="true"] { color: #fff2d6; border-color: #aaddc8; background: #25474d; }
+    .chapter h2 { margin: 0; color: #fff0d4; font: 700 1.39rem/1.25 var(--serif); letter-spacing: .08em; }
+    .chapter h2:focus { outline: none; }
+    .chapter-count { font-size: .8rem; letter-spacing: .06em; color: var(--accent); }
+    .chapter p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; }
+    .chapter-select { display: flex; align-items: center; gap: 7px; font-size: .875rem; color: var(--muted); white-space: nowrap; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .header-actions button { min-height: 36px; padding: 4px 12px; background: #142936c2; color: #f3e7d2; font-size: .875rem; }
+    .chapter-select select {
+      appearance: none;
+      min-height: 36px;
+      padding: 3px 24px 3px 8px;
+      background: linear-gradient(45deg, transparent 50%, #bea993 50%) right 12px center / 5px 5px no-repeat,
+        linear-gradient(135deg, #bea993 50%, transparent 50%) right 7px center / 5px 5px no-repeat #202f3b;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: #f5ead8;
+      font: inherit;
+    }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, .42fr); gap: clamp(18px, 3vw, 35px); align-items: start; margin-top: 15px; }
+    .play { min-width: 0; }
+    .gallery { min-width: 0; }
+    .chapter { margin-top: 0; }
+    .scene {
+      position: relative;
+      isolation: isolate;
+      min-height: 0;
+      margin: 0;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: repeating-linear-gradient(104deg, #9e795d0b 0 1px, transparent 1px 4px), repeating-linear-gradient(5deg, #9663370a 0 1px, transparent 1px 6px), radial-gradient(ellipse at 25% 10%, #e3d2ae, #ad8967);
+      border: 1px solid #c7a480;
+      box-shadow: 0 18px 34px #050f1cc0, inset 0 0 25px #67412f59;
+    }
+    .scene::after { content: ""; position: absolute; inset: 8px; z-index: 2; border: 1px solid #ffe7b380; box-shadow: 0 0 0 1px #623e3338; pointer-events: none; }
+    .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transition: opacity .7s ease, filter .5s ease; }
+    .scene img.scene-dusk { clip-path: inset(0 0 var(--unprinted, 100%) 0); transition: clip-path .78s cubic-bezier(.24,.72,.24,1); }
+    .scene[data-chapter="1"] .scene-dusk { filter: brightness(.94); }
+    .scene[data-chapter="2"] .scene-dusk { filter: saturate(.9) brightness(.85); }
+    .scene[data-impressed="false"]:not([data-ink-progress="0"])::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 calc(var(--unprinted, 100%) - 9px);
+      height: 18px;
+      z-index: 1;
+      background: linear-gradient(0deg, transparent, #f5c89480 44%, #8dd6c783 54%, transparent);
+      transition: bottom .78s cubic-bezier(.24,.72,.24,1);
+      pointer-events: none;
+    }
+    .scene .scene-reunion { opacity: 0; }
+    .paper-relief { position: absolute; inset: 0; opacity: .76; background: var(--paper-relief) center / cover; pointer-events: none; }
+    .orbit-aside figure { position: relative; isolation: isolate; }
+    .orbit-aside img, .orbit-aside figcaption { position: relative; }
+    @media print { .paper-relief { display: none; } }
+    .scene-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path .85s cubic-bezier(.25,.8,.25,1);
+    }
+    .scene[data-impressed="true"] .scene-photo { clip-path: inset(0); }
+    .scene[data-impressed="true"][data-reunited="true"] .scene-photo { animation: regional-ink .72s cubic-bezier(.2,.73,.3,1) both; }
+    @keyframes regional-ink {
+      from { clip-path: inset(0 0 80% 0); }
+      to { clip-path: inset(0); }
+    }
+    .scene[data-impressed="true"] figcaption { opacity: 0; }
+    .scene figcaption {
+      position: absolute;
+      inset: auto 0 0;
+      z-index: 3;
+      display: block;
+      margin: 0;
+      padding: 31px 18px 16px;
+      color: #ffe8c5;
+      background: linear-gradient(transparent, #0d1b20ec 65%);
+    }
+    .scene-name { display: block; font: 700 1.2rem/1.3 "Songti SC", SimSun, serif; letter-spacing: .08em; }
+    .scene-place { display: block; font-size: .875rem; margin-top: 3px; color: #edc896; }
+    .scene[data-impressed="false"] figcaption { color: #4b3025; background: linear-gradient(transparent, #d2b28be8 65%); }
+    .scene[data-impressed="false"] .scene-place { color: #614534; }
+    @media screen and (min-width: 761px) {
+      .scene[data-ink-progress="0"] figcaption { inset: 0; padding: 0; background: none; pointer-events: none; }
+      .scene[data-ink-progress="0"] .scene-name { position: absolute; right: 9%; top: 8%; writing-mode: vertical-rl; font: 600 clamp(1.45rem,2.2vw,2rem)/1.3 var(--serif); letter-spacing: .14em; color: #593e30; }
+      .scene[data-ink-progress="0"] .scene-place { position: absolute; inset: auto 8% 6%; border-top: 1px solid #88614477; padding-top: 8px; font-size: .79rem; letter-spacing: .08em; }
+    }
+    .scene[data-impressed="false"]:not([data-ink-progress="0"]) .scene-place::after {
+      content: ""; display: block; height: 2px; margin-top: 7px;
+      background: linear-gradient(90deg,#a05237 calc(100% - var(--unprinted)),#8c634631 0);
+    }
+    .print-actions { display: flex; gap: 8px; padding-top: 10px; }
+    .print-actions[hidden] { display: none; }
+    .print-actions button { flex: 1; min-height: 40px; padding: 5px; background: #25373b; }
+    .print-actions button:first-child { background: #ad4938; border-color: #e7946b; color: #fff0d2; }
+
+    .story {
+      width: min(920px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      margin: auto;
+      padding: 0;
+      overflow: auto;
+      border: 1px solid #c49a69;
+      border-radius: 8px;
+      background: linear-gradient(125deg, #1c3740, #10202a 57%, #172c34);
+      color: #ffe6bf;
+      box-shadow: 0 24px 80px #061013dc;
+    }
+    .story::backdrop { background: #0a131cda; backdrop-filter: blur(7px); }
+    .story-visual { position: relative; isolation: isolate; overflow: hidden; min-height: 280px; height: min(55vh, 455px); background: #254147; }
+    .story-visual img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 61%; transition: object-position 1.1s ease; }
+    .story[data-clip="opening"][data-shot="1"] .story-visual img { object-position: 47% 79%; }
+    .story[data-clip="opening"][data-shot="2"] .story-visual img { object-position: 62% 65%; }
+    .story[data-clip="ending"] .story-visual img { object-position: 50% 54%; }
+    .story-visual img.playing { animation: story-pan 7.2s ease-out both; }
+    .story-visual::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: linear-gradient(180deg, #111c22b0, transparent 25%, transparent 65%, #101a21be);
+      pointer-events: none;
+    }
+    .story[data-clip="ending"] .story-visual::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(112deg, transparent 0 31px, #dbece852 32px, transparent 33px 49px);
+      background-size: 160px 160px;
+      animation: story-rain 1.1s linear infinite;
+      opacity: .45;
+    }
+    .story-title {
+      position: absolute;
+      z-index: 3;
+      top: 16px;
+      left: 19px;
+      margin: 0;
+      font: 700 clamp(1.12rem, 4vw, 1.55rem)/1.3 "Songti SC", SimSun, serif;
+      letter-spacing: .08em;
+      text-shadow: 0 2px 9px #141513;
+    }
+    .story-footer { padding: 18px clamp(14px, 4.5vw, 36px) 21px; border-top: 1px solid #d5ab743d; }
+    .story-line { min-height: 3em; margin: 0; color: #ffe7c0; font: 700 clamp(1.03rem, 2.5vw, 1.35rem)/1.5 "Songti SC", SimSun, serif; }
+    .story-controls { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .story-controls button { min-height: 40px; padding: 5px 11px; background: #23383c; }
+    .story-controls .story-close { background: #a74735; border-color: #df9d71; color: #fff0cf; }
+    @keyframes story-pan { from { transform: scale(1.03); } to { transform: scale(1.14) translateY(1.8%); } }
+    @keyframes story-rain { to { background-position: -160px 160px; } }
+
+    .boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2.5vw, 24px); align-items: start; margin-top: 14px; }
+    .depth-path {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; margin: 12px 0 -4px;
+      color: #c8d6d9; font-size: .83rem;
+    }
+    .depth-path[hidden] { display: none; }
+    .depth-path [aria-current] {
+      padding: 4px 10px; border: 1px solid #e39672; border-radius: 4px;
+      color: #fff0d2; background: #7e423c; font-weight: 700;
+    }
+    .depth-path[data-pigment="blue"] [aria-current] { color: #e9fffa; background: #235562; border-color: #83c6c8; }
+    .boards[data-view="focus"][data-role="child"] { grid-template-columns: minmax(0, 1fr) minmax(96px, .36fr); }
+    .boards[data-view="focus"][data-role="boat"] { grid-template-columns: minmax(96px, .36fr) minmax(0, 1fr); }
+    .board { min-width: 0; margin: 0; }
+    figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; margin: 0 0 8px; }
+    .board-name { font-weight: 650; }
+    .board-note { color: var(--muted); font-size: .875rem; }
+    .board figcaption { min-height: 38px; align-items: center; }
+    .board-frame { position: relative; }
+    .preview-select { display: none; }
+    .boards[data-view="focus"] .board[data-active="false"] .board-note,
+    .boards[data-view="focus"] .board[data-active="false"] .layer-switch,
+    .boards[data-view="focus"] .board[data-active="false"] .camera-refine,
+    .boards[data-view="focus"] .board[data-active="false"] .drag-guide { display: none; }
+    .boards[data-view="focus"][data-finished="false"] .board[data-active="false"] .preview-select {
+      display: flex; position: absolute; inset: 0; z-index: 3; width: 100%; align-items: end; justify-content: center;
+      border-color: transparent; padding: 5px 4px; color: #fff0d2; background: linear-gradient(transparent 45%, #111e26ee);
+      font-size: .84rem; font-weight: 700;
+    }
+    .role { min-height: 38px; padding: 5px 11px; background: #172e3aea; border-color: #7c989477; letter-spacing: .025em; }
+    .role[aria-pressed="true"] { background: linear-gradient(135deg, #a5654a, #734034); border-color: #e0a578; color: #fff3d9; box-shadow: inset 0 0 0 2px #5e382960, 0 2px 10px #0b121966; }
+    #select-boat[aria-pressed="true"] { background: linear-gradient(135deg, #42675f, #244451); border-color: #9bd4be; box-shadow: inset 0 0 0 2px #122b3475, 0 2px 10px #0b121966; }
+    .route { display: block; margin-top: 7px; color: var(--muted); font-size: .875rem; }
+    .route[data-open="true"] { color: #bfe6d5; }
+
+    .surface { position: relative; overflow: hidden; border-radius: 6px; border: 1px solid #b99470; box-shadow: 0 12px 25px #050e17b5; }
+    .surface::after, .orbit-frame::after { content: ""; position: absolute; inset: 3px; border: 1px solid #ffe3a83d; border-radius: 3px; box-shadow: 0 0 0 4px #15182142; pointer-events: none; }
+    .surface--wood { background: #503b32; border-color: #b5906f; }
+    .surface--paper { background: #dbc5a0; }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+    canvas { cursor: pointer; touch-action: manipulation; }
+    .surface[data-active="true"] { border-color: #e9be88; box-shadow: 0 0 0 1px #edb57f8a, 0 0 24px #efab7338, 0 10px 22px #06101aa0; }
+    .surface--paper[data-active="true"] { border-color: #a3d4c4; box-shadow: 0 0 0 1px #98d9c582, 0 0 24px #75c6bb38, 0 10px 22px #06101aa0; }
+    button { border: 1px solid var(--line); border-radius: 6px; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; transition: background-color .16s, border-color .16s, box-shadow .16s; }
+    button:focus-visible { outline: 3px solid #ffe79e; outline-offset: -4px; }
+    button:disabled { cursor: default; }
+
+    .controls { margin-top: 15px; padding: clamp(10px, 1.5vw, 15px); border: 1px solid #90aea740; border-radius: 9px; background: linear-gradient(156deg, #1a333fef, #101e2bed 68%); box-shadow: 0 12px 25px #07121d85; }
+    .goal-track { display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 0; padding: 0 0 8px; border-bottom: 1px solid #9eb5aa35; list-style: none; color: #d1ded7; font-size: .82rem; }
+    .goal-track li { display: inline-flex; align-items: center; gap: 7px; }
+    .goal-track li::before { content: ""; width: 8px; height: 8px; border: 1px solid #9ab5b0; border-radius: 2px; transform: rotate(45deg); }
+    .goal-track li[data-done="true"] { color: #e4f6da; }
+    .goal-track li[data-done="true"]::before { background: #b9e4bc; border-color: #b9e4bc; box-shadow: 0 0 9px #91e3b46f; }
+    .legend { display: flex; flex-wrap: wrap; gap: 5px 17px; margin-top: 9px; color: var(--muted); font-size: .81rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 3px; }
+    .swatch--water { background: #24566c; border: 1px solid #8bb1b9; }
+    .swatch--land { background: #7f6554; border: 1px solid #caa783; }
+    .swatch--cut { background: #754633; border: 1px dashed #f4d090; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 10px 0 0; }
+    .actions button { min-height: 42px; padding: 7px clamp(9px, 1.65vw, 14px); background: linear-gradient(#263e49, #1b2e39); }
+    .actions button:enabled:hover { border-color: #e6bb9e; }
+    .actions button:disabled { color: #a1aeb1; opacity: .65; }
+    .actions .primary { margin-left: auto; color: #2a2119; background: linear-gradient(#ffdcaa, #daa06a); border-color: #f8cc98; font-weight: 700; }
+    .actions .primary:disabled { color: #231b19; }
+    .actions .recover { color: #ffd0ad; border-color: #a46f56; }
+    .actions .view-print { display: none; }
+    .keys { color: #9ab5b5; font-size: .79rem; margin: 7px 0 0; }
+    @media (pointer: coarse) { .keys { display: none; } }
+
+    .feedback { margin-top: 8px; }
+    .feedback:has(p:empty) { display: none; }
+    .feedback p { margin: 0; padding: 5px 10px; border-left: 2px solid #80a7a596; color: #e0e9e1; font-size: .88rem; line-height: 1.5; }
+    .feedback p[data-result="success"] { color: #ffd2b6; }
+    .feedback p[data-result="blocked"] { color: #ffcdab; border-left-color: #d59173; background: #94534224; }
+    button.hint-toggle { border-color: #98826487; color: #f7e0bc; background: #283942; }
+    button.hint-toggle:hover, button.hint-toggle[aria-expanded="true"] { border-color: #d2a779; background: #354950; }
+    .clue { margin: 8px 0 0; padding: 8px 12px; border-left: 2px solid #c99263; border-radius: 0 4px 4px 0; background: #233740; color: #f9dfb7; line-height: 1.55; }
+    .rules { width: min(660px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: 0; border: 1px solid #b68762; border-radius: 8px; background: linear-gradient(130deg, #223e49, #142732 65%); color: #f4e5cb; box-shadow: 0 20px 65px #081318cf; }
+    .rules::backdrop { background: #0b161ed4; backdrop-filter: blur(5px); }
+    .rules-inner { padding: clamp(15px, 4vw, 28px); }
+    .rules h2 { margin: 0; color: #ffe8c1; font: 700 clamp(1.45rem, 4vw, 2rem)/1.2 "Songti SC", SimSun, serif; }
+    .rules h2:focus { outline: none; }
+    .rules-goal { margin: 8px 0 14px; color: #ffe3bb; line-height: 1.55; }
+    .rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+    .rules-grid > div { padding: 9px 10px; border-top: 1px solid #987757; background: #1d2b2e; }
+    .rules dt { color: #ffd4a0; font-weight: 700; }
+    .rules dd, .rules-footer p { margin: 4px 0 0; color: #d9d9cc; font-size: .9rem; line-height: 1.5; }
+    .rules-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; }
+    .rules-footer p { margin: 0; }
+    .rules-footer button { min-height: 42px; margin-left: auto; padding: 5px 14px; border-color: #df9d71; color: #fff0cf; background: #984431; font-weight: 700; }
+    @media (max-width: 440px) { .rules-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .layout[hidden], .perspective[hidden] { display: none; }
+    .perspective { margin-top: 15px; }
+    .perspective .chapter { margin-bottom: 13px; }
+    .perspective-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .37fr); align-items: start; gap: clamp(14px, 3vw, 31px); }
+    .perspective-main { min-width: 0; }
+    .orbit-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #a88460;
+      border-radius: 5px;
+      background: #1c323d;
+      box-shadow: 0 12px 32px #0710148a;
+    }
+    .orbit-frame canvas { aspect-ratio: 860 / 560; touch-action: none; cursor: grab; }
+    .orbit-frame canvas[data-dragging="true"] { cursor: grabbing; }
+    .drag-guide { position: absolute; inset: 9px auto auto 9px; z-index: 1; padding: 4px 7px; border: 1px solid #aed1c477; border-radius: 4px; color: #e2efe5; background: #14252fe6; font-size: .72rem; pointer-events: none; }
+    .orbit-frame canvas:focus-visible { outline: 2px solid #efbe83; outline-offset: -3px; }
+    .orbit-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding: 9px; border: 1px solid #90aea740; border-radius: 7px; background: #192f3be8; }
+    .orbit-controls button { min-height: 42px; background: #26383f; padding: 5px 11px; }
+    .orbit-controls .orbit-primary { margin-left: auto; background: var(--accent); border-color: var(--accent); color: #2b211a; font-weight: 700; }
+    .orbit-controls .orbit-primary:disabled { color: #2b211a; opacity: .55; }
+    .orbit-state { margin: 11px 0 0; min-height: 1.5em; color: #f4d49f; line-height: 1.45; }
+    .orbit-aside { min-width: 0; }
+    .orbit-aside figure { margin: 0; border: 1px solid #c3a07a; background: repeating-linear-gradient(9deg, #9c6a3914 0 1px, transparent 1px 6px), radial-gradient(at 30% 10%, #e4d3ab, #b89570); overflow: hidden; box-shadow: inset 0 0 22px #6e46336b, 0 14px 26px #061321a8; }
+    .orbit-aside img { display: block; width: 100%; height: clamp(145px, 22vw, 258px); object-fit: cover; object-position: 50% 32%; clip-path: inset(0 0 var(--unprinted, 100%) 0); transition: clip-path .78s cubic-bezier(.24,.72,.24,1); }
+    .orbit-aside figcaption { display: block; margin: 0; padding: 8px 12px; background: #192f39; color: #f0ce9f; font-size: .88rem; }
+    @media (prefers-reduced-motion: reduce) { .scene img.scene-dusk, .orbit-aside img { transition: none; } }
+    .orbit-steps { margin: 12px 0 0; padding: 0 0 0 1.35rem; color: var(--muted); line-height: 1.6; }
+    .orbit-steps [aria-current="step"] { color: #ffdab1; font-weight: 700; }
+    .orbit-steps [data-done="true"] { color: #bce1c8; }
+    .orbit-controls [hidden], .layer-switch[hidden], .relief-surface[hidden], .surface[hidden] { display: none; }
+    .orbit-controls .lift { background: #a94734; border-color: #e99b6c; color: #ffe8c4; }
+    .camera-refine { margin-top: 7px; color: #d3e8e2; font-size: .83rem; }
+    .camera-refine summary { width: fit-content; padding: 5px 4px; cursor: pointer; }
+    .camera-refine summary:focus-visible { outline: 2px solid #e0c08d; outline-offset: 1px; }
+    .camera-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; }
+    .camera-buttons button { min-width: 40px; min-height: 38px; padding: 4px 7px; background: #1d3943; color: #e7f1e7; }
+    .camera-buttons button:hover { border-color: #a2d4c8; }
+    .layer-switch { min-height: 34px; padding: 4px 8px; background: #294649; color: #fce1b5; font-size: .86rem; }
+    .relief-surface { background: #22343a; border-color: #a88762; }
+    .relief-surface canvas { touch-action: none; cursor: grab; }
+    .relief-surface canvas[data-dragging="true"] { cursor: grabbing; }
+    @media (max-width: 760px) {
+      .perspective-grid { grid-template-columns: minmax(0, 1fr); }
+      .orbit-aside { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .orbit-steps { grid-row: 1; margin-top: 0; }
+      .orbit-controls .orbit-primary { margin-left: 0; }
+    }
+    @media print { .perspective { display: none; } }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; }
+      .actions .view-print:not([hidden]) { display: inline-block; }
+      .scene { aspect-ratio: auto; height: clamp(105px, 29vw, 180px); }
+      .scene[data-impressed="true"], .print-actions { max-width: 415px; margin-inline: auto; }
+      .scene[data-impressed="true"] { height: auto; aspect-ratio: 3 / 4; }
+      .scene img { object-position: 50% 63%; }
+      .scene .scene-reunion { object-position: 50% 53%; }
+      .scene::after { inset: 5px; }
+      .scene figcaption { padding: 19px 12px 9px; background: linear-gradient(transparent, #0d1b20e8); }
+      .scene-name { font-size: 1.05rem; }
+      .scene-place { margin-top: 1px; }
+    }
+    @media (min-width: 761px) and (max-height: 780px) {
+      main { width: min(100%, 1070px); padding-top: 13px; }
+      h1 { font-size: 2.7rem; }
+      header { padding-bottom: 10px; }
+      .location { margin-bottom: 5px; }
+      .layout { margin-top: 12px; }
+      .boards { margin-top: 12px; }
+    }
+    @media (max-width: 520px) {
+      .story-visual { height: min(58vh, 430px); min-height: 230px; }
+      .story-visual img { object-position: 50% 58%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scene img, .scene-photo { transition: none; }
+      .scene[data-impressed="true"][data-reunited="true"] .scene-photo { animation: none; }
+      .story-visual img.playing, .story[data-clip="ending"] .story-visual::after { animation: none; transition: none; }
+    }
+    @page { margin: 12mm; }
+    @media print {
+      body { background: #fff; min-height: 0; }
+      body::before { display: none; }
+      main { width: 100%; padding: 0; }
+      header, .play, .print-actions, .scene img, .scene figcaption, .scene::before, .scene::after, .story, .rules { display: none !important; }
+      .layout { display: block; margin: 0; }
+      .gallery { width: min(100%, 165mm); margin: auto; }
+      .scene { height: auto; aspect-ratio: 3 / 4; border: 0; box-shadow: none; }
+      .scene[data-impressed="true"] { max-width: none; }
+      .scene-photo { object-fit: contain; transition: none; }
+      .scene[data-impressed="true"][data-reunited="true"] .scene-photo { animation: none; }
+    }
+
+    @media (max-width: 480px) {
+      main { padding-top: 14px; }
+      header { padding-bottom: 11px; }
+      .header-actions { gap: 6px; }
+      .header-actions button, .chapter-select select { min-height: 41px; }
+      .header-actions button { padding-inline: 8px; font-size: .8rem; }
+      .chapter-select { gap: 4px; font-size: .8rem; }
+      .chapter h2 { font-size: 1.19rem; }
+      .chapter p { font-size: .9rem; }
+      .view-switch { min-height: 41px; padding-inline: 8px; }
+      .boards { margin-top: 12px; }
+      .board figcaption { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 4px; min-height: 59px; align-content: start; }
+      .board-note { grid-column: 1/-1; display: block; overflow-wrap: anywhere; font-size: .72rem; }
+      .role { padding-inline: 6px; font-size: .83rem; min-height: 40px; }
+      .layer-switch { min-height: 36px; padding-inline: 5px; font-size: .73rem; }
+      .route { min-height: 1.3em; font-size: .75rem; }
+      .actions button, .orbit-controls button { min-height: 44px; font-size: .84rem; padding-inline: 9px; }
+      .actions .primary { flex: 1 0 100%; margin-left: 0; }
+      .camera-buttons button { min-width: 44px; min-height: 44px; }
+      .goal-track { gap: 5px 11px; font-size: .77rem; }
+      .drag-guide { inset: 5px auto auto 5px; padding: 2px 4px; font-size: .67rem; }
+      .preview-select { font-size: .75rem; }
+      .surface { border-radius: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+    body::before { background-image: linear-gradient(112deg,#12272bdc,#12242dbe 48%,#132a2ac7),url('assets/dongxi-blue-hour.webp'); }
+    header { padding-block: .35rem 1.15rem; }
+    .location { color:#e6bb88;background:transparent;border:0;border-left:3px solid #ae6650;border-radius:0;box-shadow:none;padding:0 0 0 .62rem; }
+    h1 { font-weight:600;letter-spacing:.065em; }
+    .header-actions button,.chapter-select select { background-color:#182e32;border-color:#88a69c55;border-radius:5px; }
+    .orbit-frame { background:#254046;border-color:#c5b18b88;border-radius:9px;box-shadow:0 20px 44px #07161b75; }
+    .model-label,.orbit-frame .drag-guide { position:absolute;top:12px;inset-inline-start:12px;padding:5px 10px;color:#f6e6c9;background:#1e3434e8;border:1px solid #a5afa366;border-radius:3px;font:500 .75rem/1.25 system-ui;pointer-events:none; }
+    .orbit-frame .drag-guide { inset-inline-start:auto;right:12px;color:#e0e9df; }
+    .orbit-controls,.controls { border-color:#a5b5a441;background:linear-gradient(125deg,#263c3de8,#182b31ee);box-shadow:0 6px 18px #06131837; }
+    .orbit-controls { align-items:center;gap:8px;padding:10px 12px;border-radius:8px; }
+    .orbit-controls .impression-action,.layer-switch { color:#f7eed7;background:linear-gradient(140deg,#3c6b65,#2b514e);border-color:#8eb0a2; }
+    .orbit-controls .lift { background:linear-gradient(130deg,#ca7958,#92583f);border-color:#d09d76; }
+    .orbit-state { padding-inline-start:.75rem;border-inline-start:2px solid #a9ba9a;color:#e6dfc6; }
+    .perspective:is([data-first-join="near"],[data-first-join="overlap"]) .orbit-state { border-inline-start-color:#d4aa72;color:#f5d7a8; }
+    .perspective[data-first-join="ready"] .orbit-state { border-inline-start-color:#ffe8a4;color:#fff1c9; }
+    .perspective[data-first-join="ready"] [data-orbit="walk"] { background:#ffe4a7;border-color:#fff0c6;box-shadow:0 0 12px #edc47b42; }
+    .imprint-choice { width:min(510px,calc(100% - 22px)); }
+    .imprint-boards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,3vw,17px);margin:12px 0; }
+    .imprint-boards figure { margin:0; }
+    .imprint-boards figcaption { margin-bottom:6px;color:#edd5a5;font-size:.82rem; }
+    .imprint-mini { display:grid;gap:3px;aspect-ratio:1;padding:4px;border:1px solid #af8b64;background:#141e24;border-radius:5px; }
+    .imprint-mini span { display:grid;place-items:center;border:1px solid #b8916133;border-radius:3px;color:#0f2833;font-weight:700;font-size:clamp(.65rem,2.9vw,.86rem); }
+    .imprint-mini [data-kind="rock"] { background:#334449; }
+    .imprint-mini [data-kind="water"] { background:repeating-linear-gradient(165deg,#255169,#255169 6px,#2e5d73 8px,#255169 11px);color:#f1e4cb; }
+    .imprint-mini [data-kind="print"] { background:#773e37;color:#ffe6b7; }
+    .imprint-mini [data-kind="land"] { background:#d6b994; }
+    .imprint-mini [data-kind="gap"] { border-style:dashed;background:#26353b; }
+    .imprint-mini [data-effect="stone"] { background:#f9d78f;box-shadow:inset 0 0 0 2px #fff1bf; }
+    .imprint-mini [data-effect="blocked"] { background:#9e4537;color:#fff3d5;box-shadow:inset 0 0 0 2px #f1aa7d; }
+    .imprint-options { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
+    .imprint-options button,.imprint-actions button { min-height:44px;padding:6px 9px;background:#29434b; }
+    .imprint-options [aria-pressed="true"],.imprint-actions button:last-child { background:#e5bd7f;color:#2d241d;border-color:#f2d298; }
+    .imprint-result { min-height:2.9em;margin:9px 0;color:#f3e3bc;font-size:.88rem;line-height:1.45; }
+    .imprint-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px; }
+    .review-picker { width:min(590px,calc(100% - 26px)); }
+    .review-choices { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px; }
+    [data-review-demo] .chapter-select { display:none; }
+    .review-choices button { display:grid;gap:4px;min-height:72px;padding:9px 11px;text-align:left;background:#274148;color:#f4dfbb;border-color:#a790736b; }
+    .review-choices strong { color:#ffe3aa;font:700 1.03rem/1.2 var(--serif); }
+    .review-choices span { font-size:.84rem;line-height:1.35; }
+    .review-choices button:hover { border-color:#f0ca8b;background:#365873; }
+    .review-choices button:first-child { border-color:#c18e54;background:#553731; }
+    .review-choices button:first-child:hover { border-color:#edc18a;background:#77483b; }
+    @media (max-width:430px) { .review-choices { grid-template-columns:1fr; }.review-choices button { min-height:58px; } }
+    .orbit-steps { padding:8px 14px;list-style:none;border:1px solid #8b9e8f44;border-radius:6px;background:#1c3034c9; }
+    .orbit-steps li { position:relative;padding:8px 2px 8px 22px;font-size:.9rem; }
+    .orbit-steps li+li { border-top:1px solid #94a99926; }
+    .orbit-steps li::before { content:'';position:absolute;left:3px;top:50%;width:6px;height:6px;border:1px solid #95aaa0;transform:translateY(-50%) rotate(45deg); }
+    .orbit-steps [aria-current="step"]::before { background:#e5b788;border-color:#e5b788; }
+    .orbit-steps [data-done="true"]::before { background:#a0c3b2; }
+    .chart-targets { position:absolute;inset:0;pointer-events:none; }
+    .chart-targets[hidden] { display:none; }
+    .chart-targets button { position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;background:transparent;border:0;box-shadow:none;pointer-events:auto; }
+    .chart-targets button:disabled { pointer-events:none; }
+    .chart-targets button:hover,.chart-targets button:focus-visible { background:#f6d89c35;outline:2px solid #a26a38;border-radius:50%; }
+    @media(max-width:760px){.orbit-steps{display:flex;flex-wrap:wrap;gap:0 12px;padding:4px 8px}.orbit-steps li+li{border:0}.orbit-steps li{font-size:.79rem}.model-label,.orbit-frame .drag-guide{top:6px;padding:3px 6px;font-size:.67rem}.orbit-controls{gap:5px;padding:7px}.orbit-aside img{height:116px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="location">重庆綦江 · 东溪</p><h1>给外婆留一条江</h1></div>
+      <div class="header-actions"><button id="game-audio" type="button" aria-pressed="true" aria-label="游戏声音">声音开</button><button id="open-rules" type="button">玩法说明</button><button id="replay-opening" type="button">看开场</button><button id="demo-launcher" type="button" hidden>演示选关</button><label class="chapter-select">选关 <select id="chapter-picker"></select></label></div>
+    </header>
+
+    <div class="layout" id="flat-stage">
+      <div class="play">
+    <section class="chapter" aria-labelledby="chapter-title">
+      <div class="chapter-head">
+        <div class="chapter-line"><span class="chapter-count" id="chapter-count"></span><h2 id="chapter-title" tabindex="-1"></h2></div>
+        <button id="board-view" class="view-switch" type="button" aria-controls="game-boards" aria-pressed="false">放大棋盘</button>
+      </div>
+      <p id="chapter-intro"></p>
+    </section>
+
+    <div class="depth-path" id="depth-path" role="group" aria-label="小满所在印版" hidden>
+      <span id="parent-print"></span><span aria-hidden="true">›</span><strong id="current-print" aria-current="location"></strong>
+    </div>
+    <section class="boards" id="game-boards" data-view="split" data-role="child" aria-label="木板与试印">
+      <figure class="board" data-side="child" data-active="true">
+        <figcaption><button id="select-child" class="role board-name" type="button" aria-pressed="true">孩子 · 木板</button><button id="layer-switch" class="layer-switch" type="button" hidden></button><span class="board-note" id="cuts-left"></span></figcaption>
+        <div class="board-frame">
+          <div class="surface surface--wood">
+            <canvas id="wood" width="500" height="500" aria-label="木板。点可达的石阶行走，点相邻的虚线格下刀。" aria-describedby="foot-status" role="img"></canvas>
+          </div>
+          <div class="surface relief-surface" id="relief-surface" hidden>
+            <canvas id="relief-board" width="500" height="500" aria-label="立体木版。拖动或用 WASD 转动视角，点亮起的相邻格移动。" aria-describedby="foot-status" role="img"></canvas>
+            <span class="drag-guide" aria-hidden="true">拖动转视角 · 点亮格走</span>
+          </div>
+          <button class="preview-select" type="button">切到小满</button>
+        </div>
+        <span class="route" id="foot-status" aria-live="polite"></span>
+        <details id="relief-refine" class="camera-refine" hidden>
+          <summary>微调视角</summary>
+          <div class="camera-buttons" role="group" aria-label="立体木版视角">
+            <button type="button" data-camera="left" aria-label="向左微调木版视角">←</button><button type="button" data-camera="right" aria-label="向右微调木版视角">→</button>
+            <button type="button" data-camera="up" aria-label="向上微调木版视角">↑</button><button type="button" data-camera="down" aria-label="向下微调木版视角">↓</button>
+            <button type="button" data-camera="reset">复位木版视角</button>
+          </div>
+        </details>
+      </figure>
+      <figure class="board" data-side="boat" data-active="false">
+        <figcaption><button id="select-boat" class="role board-name" type="button" aria-pressed="false">渡船 · 试印</button><span class="board-note" id="paper-note"></span></figcaption>
+        <div class="board-frame">
+          <div class="surface surface--paper">
+            <canvas id="paper" width="500" height="500" aria-label="试印地图。点可达的深蓝航道驶过去。" role="img"></canvas>
+          </div>
+          <button class="preview-select" type="button">切到渡船</button>
+        </div>
+        <span class="route" id="boat-status" aria-live="polite"></span>
+      </figure>
+    </section>
+
+    <section class="controls" aria-label="雕刻与印制">
+      <ul class="goal-track" aria-label="会合进度">
+        <li data-goal="child">小满抵岸</li><li data-goal="boat">渡船靠岸</li><li data-goal="bridge">放下踏板</li>
+      </ul>
+      <div class="actions">
+        <button id="undo" type="button" disabled>撤回一步</button>
+        <button id="reset" type="button">换块木板</button>
+        <button class="hint-toggle" type="button" aria-expanded="false" aria-controls="flat-hint">查看提示</button>
+        <button id="recover" class="recover" type="button" hidden>退回下刀前</button>
+        <button id="view-print" class="view-print" type="button" aria-controls="scene" hidden>查看印画</button>
+        <button id="interact" class="primary" type="button" hidden></button>
+        <button id="next" class="primary" type="button" hidden></button>
+      </div>
+      <div class="feedback" aria-live="polite" aria-atomic="true">
+        <p id="message"></p>
+      </div>
+      <p class="clue" id="flat-hint" role="status" hidden></p>
+      <div class="legend">
+        <span><i class="swatch swatch--cut" aria-hidden="true"></i>虚线格可刻</span>
+        <span><i class="swatch swatch--land" aria-hidden="true"></i>木板凹处可走</span>
+        <span><i class="swatch swatch--water" aria-hidden="true"></i>深蓝是航道</span>
+      </div>
+      <p class="keys">方向键移动 · Q 切换 · E 操作机关<span id="relief-keys" hidden> · WASD 转视角</span></p>
+    </section>
+      </div>
+      <aside class="gallery" aria-label="印画">
+      <figure class="scene" id="scene" tabindex="-1" data-chapter="0" data-reunited="false" data-impressed="false" data-ink-progress="0">
+        <span class="paper-relief" aria-hidden="true"></span>
+        <img class="scene-dusk" id="scene-dusk" src="assets/dongxi-lantern-boy.webp" alt="东溪山城的吊脚楼沿江而立，小满撑着红伞走下青石阶。">
+        <img class="scene-reunion" id="scene-reunion" src="assets/dongxi-under-boy.webp" alt="雨夜渡口，小满把朱红油纸伞倾向刚下船的外婆。" aria-hidden="true">
+        <canvas class="scene-photo" id="scene-photo" width="900" height="1200" role="img" aria-label="本关印画与玩家的刻痕" aria-hidden="true"></canvas>
+        <figcaption aria-live="polite"><span class="scene-name" id="scene-name">暮色渡口</span><span class="scene-place" id="scene-place">待显影</span></figcaption>
+      </figure>
+      <div class="print-actions" id="print-actions" hidden>
+        <button id="save-picture" type="button">保存印画</button>
+        <button id="print-picture" type="button">打印印画</button>
+        <button id="replay-ending" type="button" hidden>重看重逢</button>
+      </div>
+      </aside>
+    </div>
+    <section class="perspective" id="perspective-stage" aria-labelledby="perspective-title" hidden>
+      <div class="chapter">
+        <div class="chapter-line"><span class="chapter-count">第 2 / 4 关</span><h2 id="perspective-title" tabindex="-1">转一面山城</h2></div>
+        <p>桥上是小满的石阶，桥下是外婆的航道。老街天暗了，两人要把一盏灯送上山。</p>
+      </div>
+      <div class="perspective-grid">
+        <div class="perspective-main">
+          <div class="orbit-frame">
+            <canvas width="860" height="560" tabindex="0" aria-label="立体山城木版，拖动或按方向键转动视角，让同色的两端重合。"></canvas>
+            <div class="chart-targets" data-orbit="chart" role="group" aria-label="渡船可达泊位" hidden></div>
+            <span class="model-label" data-orbit="form-label">平面木版</span>
+            <span class="drag-guide" data-orbit="guide" hidden aria-hidden="true">拖动转视角 · 点亮路通过</span>
+          </div>
+          <div class="orbit-controls">
+            <button type="button" class="orbit-primary lift" data-orbit="lift">揭起木版</button>
+            <button type="button" data-orbit="restart">重玩本关</button>
+            <button class="hint-toggle" type="button" aria-expanded="false" aria-controls="orbit-hint">查看提示</button>
+            <button type="button" data-orbit="turn" hidden>转动石台</button>
+            <button type="button" class="impression-action" data-orbit="press" hidden>压印行舟</button>
+            <button type="button" class="orbit-primary" data-orbit="walk"></button>
+            <button type="button" class="orbit-primary" data-orbit="finish" hidden>下一关</button>
+          </div>
+          <details class="camera-refine" data-orbit="refine" hidden>
+            <summary>微调视角</summary>
+            <div class="camera-buttons" role="group" aria-label="山城模型视角">
+              <button type="button" data-orbit="reset-view">复位视角</button>
+              <button type="button" data-orbit="zoom-out">缩小</button>
+              <button type="button" data-orbit="zoom-in">放大</button>
+              <button type="button" data-camera="left" aria-label="向左微调山城视角">←</button><button type="button" data-camera="right" aria-label="向右微调山城视角">→</button>
+              <button type="button" data-camera="up" aria-label="向上微调山城视角">↑</button><button type="button" data-camera="down" aria-label="向下微调山城视角">↓</button>
+            </div>
+          </details>
+          <p class="orbit-state" data-orbit="status" aria-live="polite"></p>
+          <p class="clue" id="orbit-hint" role="status" hidden></p>
+        </div>
+        <aside class="orbit-aside">
+          <figure data-orbit="art-paper"><span class="paper-relief" aria-hidden="true"></span><img data-orbit="art" alt=""><figcaption data-orbit="art-caption">东溪盐马古道 · 待显影</figcaption></figure>
+          <ol class="orbit-steps"><li>小满走上山腰石台</li><li>外婆过双闸，送灯到老街</li><li>借灯接通最后的断阶</li></ol>
+        </aside>
+      </div>
+    </section>
+    <img src="assets/dongxi-carved-board.webp" id="wood-grain" alt="" hidden>
+    <img src="assets/dongxi-blue-hour.webp" id="valley" alt="" hidden>
+    <img src="assets/dongxi-market-boy.webp" id="scene-woodcut" alt="" hidden>
+  </main>
+
+  <dialog class="story" id="story" aria-labelledby="story-title" aria-describedby="story-line">
+    <div class="story-visual">
+      <img id="story-image" alt="">
+      <h2 class="story-title" id="story-title"></h2>
+    </div>
+    <div class="story-footer">
+      <p class="story-line" id="story-line" aria-live="polite" aria-atomic="true"></p>
+      <div class="story-controls">
+        <button type="button" id="story-next">下一句</button>
+        <button type="button" id="story-close" class="story-close" autofocus></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="rules" class="rules" aria-labelledby="rules-title" aria-describedby="rules-goal">
+    <div class="rules-inner">
+      <h2 id="rules-title" tabindex="-1" autofocus>玩法说明</h2>
+      <p id="rules-goal" class="rules-goal">帮小满和外婆在东溪的太平渡口会合。两人各自抵岸后，由渡船放下踏板。第二关要从山腰压出水路，送灯到老街，再接通最后的断阶。</p>
+      <dl class="rules-grid">
+        <div><dt>操控两边</dt><dd>左边小满走木板凹处，右边渡船走深蓝航道。在平面点可达的格子就会沿路过去。方向键走一步，Q 切换角色，E 使用机关。</dd></div>
+        <div><dt>刻阶与借灯</dt><dd>靠近虚线刀槽下刀，一格水路会变成石阶。也可以让船停在灯纹处，另一边相同的灯纹就能落脚。</dd></div>
+        <div><dt>转动立体木版</dt><dd>左右拖动改变朝向，上下拖动调整俯仰。同色印记在画面上重合时会接出路。金色接石阶，青色接印里的水路。</dd></div>
+        <div><dt>进入画中画</dt><dd>压平后从侧边走进双框。第三关在深层刻出短阶，再从青绿箭头把它拓回上一层。末关先压印留江，再下刀。</dd></div>
+      </dl>
+      <div class="rules-footer">
+        <p>卡住时，点关卡下方的「查看提示」。</p>
+        <button id="close-rules" type="button">开始游戏</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="imprint-choice" class="rules imprint-choice" aria-labelledby="imprint-title" aria-describedby="imprint-result">
+    <div class="rules-inner">
+      <h2 id="imprint-title"></h2>
+      <div class="imprint-options" role="group" aria-label="选择落印方向">
+        <button type="button" data-imprint-option="0" aria-pressed="false"></button>
+        <button type="button" data-imprint-option="1" aria-pressed="false"></button>
+      </div>
+      <div class="imprint-boards">
+        <figure><figcaption id="imprint-wood-label">木版石阶</figcaption><div id="imprint-wood" class="imprint-mini" aria-hidden="true"></div></figure>
+        <figure><figcaption id="imprint-paper-label">试印航道</figcaption><div id="imprint-paper" class="imprint-mini" aria-hidden="true"></div></figure>
+      </div>
+      <p class="imprint-result" id="imprint-result" aria-live="polite"></p>
+      <div class="imprint-actions">
+        <button type="button" id="imprint-cancel">先看看</button>
+        <button type="button" id="imprint-confirm">落印</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="demo-picker" class="rules review-picker" aria-labelledby="demo-title">
+    <div class="rules-inner">
+      <h2 id="demo-title">给外婆留一条江 · 演示 Demo</h2>
+      <p class="rules-goal" id="demo-message">选择一个玩法片段，从关键一步开始操作。</p>
+      <div class="review-choices">
+        <button type="button" data-demo-chapter="0" autofocus><strong>一刀两路</strong><span>渡船已过弯。刻一刀，同时改变石阶和水路。</span></button>
+        <button type="button" data-demo-chapter="1"><strong>转一面山城</strong><span>揭起东溪木版，转动视角，让小满走过第一段断阶。</span></button>
+        <button type="button" data-demo-chapter="2"><strong>印中有印</strong><span>从青墨层下刀，带一段石阶回去，翻印时给船留出水口。</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/print-sources.js"></script>
+  <script src="assets/river-art.js"></script>
+  <script src="assets/river-audio.js"></script>
+  <script src="assets/river-model.js"></script>
+  <script src="assets/perspective-chapter.js"></script>
+  <script>
+    'use strict';
+
+    const cell = 100;
+    const recursiveStamp = ['..#B.', '.#.#.', '#..+D', 's.R.e', '.##g.'];
+    // 关卡和出入口都用纸面坐标。木板显示、点击和水平移动会做镜像转换。
+    const chapters = [
+      {
+        name: '一刀两路',
+        intro: '东溪老街亮了灯。小满可以等船过弯再刻石阶。外婆摇了摇船灯：「要不，走我照的这条？」',
+        places: { child: '盐马古道', boat: '綦江河湾' },
+        ending: '小满等船过了弯，才下刀接上石阶。灯渐渐近了。',
+        allowance: 2,
+        rows: ['.###.', '.#.D#', 'B+.g#', '..#+#', '.s+.#'],
+        boatRevealCell: 6,
+        lanterns: [{ space: 'outer', berth: 2, step: 17 }],
+        sharedCut: 11
+      },
+      {
+        name: '印中有印',
+        intro: '转动木版接通青色水口，让外婆驶出内印。小满再下刀，把深处的一段石阶逐层拓回渡口。',
+        places: { child: '吊脚楼下', boat: '綦江河湾' },
+        ending: '拐角接到了渡口，江还从石阶旁流过。小满和外婆终于走到了同一处。',
+        allowance: 1,
+        rows: ['XBXXX', 'XC##D', 's.Ahg', 'XX.h.', 'XXhhh'],
+        stampRows: recursiveStamp,
+        fold: {
+          seam: 13, spur: 6,
+          waitingBerth: 7, channel: 8, landing: 17,
+          turns: [[17, 18, 13, 8], [17, 22, 23, 24]]
+        },
+        registration: { edge: [10, 11], from: [4.18, .98, 2.61], to: [3.82, .62, 2.34] },
+        waterSpan: { edge: [8, 13], from: [.92, 1.30, 3.83], to: [1.67, .48, 3.27] }
+      },
+      {
+        name: '江还在纸上',
+        intro: '太平渡口还缺两级石阶。外婆说：「江走过的地方，纸会记得。你踩过的灯影，它也记得。」',
+        places: { child: '黄桷树下', boat: '太平渡口外' },
+        ending: '船灯照亮了伞沿。外婆走进伞下，小满把伞往她那边挪了挪。',
+        allowance: 1,
+        rows: ['BTXXX', 'X=XXX', 'XC#Dg', 's.Auv', 'XX.LX'],
+        stampRows: ['..#B.', '.###.', '#..+D', 's.R.e', '.##g.'],
+        press: true,
+        trail: { u: 2, v: 7 },
+        lanterns: [{ space: 'stamp', berth: 8, step: 18 }, { space: 'stamp', berth: 13, step: 19 }],
+        finalSpan: { edge: [19, 14], from: [.72, .98, 3.27], to: [.25, .62, 2.76], axis: 'row' }
+      }
+    ];
+
+    const roles = ['child', 'boat'];
+    const names = { child: '孩子', boat: '渡船' };
+    const boardLayout = document.querySelector('#game-boards');
+    const depthPath = document.querySelector('#depth-path');
+    const parentPrint = document.querySelector('#parent-print');
+    const currentPrint = document.querySelector('#current-print');
+    const imprintDialog = document.querySelector('#imprint-choice');
+    const demoPicker = document.querySelector('#demo-picker');
+    const demoMode = document.body.hasAttribute('data-review-demo');
+    const imprintOptions = [...imprintDialog.querySelectorAll('[data-imprint-option]')];
+    const imprintTitle = document.querySelector('#imprint-title');
+    const imprintResult = document.querySelector('#imprint-result');
+    const imprintConfirm = document.querySelector('#imprint-confirm');
+    const imprintBoards = [document.querySelector('#imprint-wood'), document.querySelector('#imprint-paper')];
+    let imprintOffer;
+    const boardView = document.querySelector('#board-view');
+    const boardFigures = Object.fromEntries(roles.map(role => [role, boardLayout.querySelector(`[data-side="${role}"]`)]));
+    const goalsTrack = [...document.querySelectorAll('[data-goal]')];
+    const wood = document.querySelector('#wood').getContext('2d');
+    const paper = document.querySelector('#paper').getContext('2d');
+    const boards = { child: wood, boat: paper };
+    const roleButtons = {
+      child: document.querySelector('#select-child'),
+      boat: document.querySelector('#select-boat')
+    };
+    const status = { child: document.querySelector('#foot-status'), boat: document.querySelector('#boat-status') };
+    const remaining = document.querySelector('#cuts-left');
+    const paperNote = document.querySelector('#paper-note');
+    const undo = document.querySelector('#undo');
+    const reset = document.querySelector('#reset');
+    const recover = document.querySelector('#recover');
+    const interact = document.querySelector('#interact');
+    const next = document.querySelector('#next');
+    const chapterCount = document.querySelector('#chapter-count');
+    const chapterTitle = document.querySelector('#chapter-title');
+    const chapterIntro = document.querySelector('#chapter-intro');
+    const chapterPicker = document.querySelector('#chapter-picker');
+    const flatStage = document.querySelector('#flat-stage');
+    const perspectiveStage = document.querySelector('#perspective-stage');
+    const perspectiveTitle = document.querySelector('#perspective-title');
+    const perspectiveIndex = 1;
+    const chapterTotal = chapters.length + 1;
+    const layerSwitch = document.querySelector('#layer-switch');
+    const reliefRefine = document.querySelector('#relief-refine');
+    const reliefKeys = document.querySelector('#relief-keys');
+    const reliefSurface = document.querySelector('#relief-surface');
+    const flatWood = document.querySelector('#wood').parentElement;
+    const scene = document.querySelector('#scene');
+    const viewPrint = document.querySelector('#view-print');
+    const sceneDusk = document.querySelector('#scene-dusk');
+    const sceneReunion = document.querySelector('#scene-reunion');
+    const sceneWoodcut = document.querySelector('#scene-woodcut');
+    if (location.protocol === 'file:' && globalThis.riverPrintSources) {
+      sceneDusk.src = globalThis.riverPrintSources.dusk;
+      sceneReunion.src = globalThis.riverPrintSources.reunion;
+      if (globalThis.riverPrintSources.woodcut) sceneWoodcut.src = globalThis.riverPrintSources.woodcut;
+    }
+    const woodGrain = document.querySelector('#wood-grain');
+    const valley = document.querySelector('#valley');
+    const photo = document.querySelector('#scene-photo');
+    const photoContext = photo.getContext('2d');
+    document.documentElement.style.setProperty('--paper-relief', 'url('+riverArt.paperRelief()+')');
+    const riverSound = mountRiverAudio(document.querySelector('#game-audio'));
+    const flatHint = mountHint('flat-hint', readFlatHint);
+    const orbitHint = mountHint('orbit-hint', () => perspective.readHint());
+    const perspective = mountPerspectiveChapter(perspectiveStage, {
+      artwork: sceneDusk,
+      grain: woodGrain,
+      sound: riverSound.play,
+      onFirstCrossed: () => {
+        if (demoMode) showDemoPicker('第一段石阶已接通，小满走到了山腰。可以换一个玩法继续体验。', true);
+      },
+      onHintChange: orbitHint.refresh,
+      onFinish: () => {
+        openChapter(perspectiveIndex + 1);
+        focusChapter();
+      }
+    });
+    const relief = mountReliefBoard(reliefSurface.querySelector('canvas'), {
+      readBoard: reliefData, flatArtwork:wood.canvas,
+      reportAlignment(view) {
+        if (reliefView === view) return;
+        reliefView = view;
+        reliefAligned = view === 'stone';
+        if (view) riverSound.play(view === 'water' ? 'water' : 'align');
+        if (chapter?.registration) {
+          if (view && !reducedMotion.matches) {
+            paperLink = { start: performance.now() };
+            scheduleActionPaint();
+          } else paperLink = undefined;
+          drawBoard('boat');
+        }
+        updateRegistrationDisplay();
+        if (message.dataset.result==='blocked' && (view==='water' && message.textContent==='印本里的青色水口断着。'
+          || view==='stone' && /石阶跨着一段空|试印里的渡口还断着/.test(message.textContent))) say();
+        flatHint.refresh();
+      },
+      selectTile(index) {
+        const size = maps[state.positions.child.space].size;
+        actOnViewedCell('child', Math.floor(index / size), index % size);
+      }
+    });
+    const sceneName = document.querySelector('#scene-name');
+    const scenePlace = document.querySelector('#scene-place');
+    const printActions = document.querySelector('#print-actions');
+    const replayEnding = document.querySelector('#replay-ending');
+    const sceneNames = ['暮色渡口', '入夜的古镇', '雨里的江湾'];
+    const rules = document.querySelector('#rules');
+    const closeRules = document.querySelector('#close-rules');
+    const story = document.querySelector('#story');
+    const storyImage = document.querySelector('#story-image');
+    const storyTitle = document.querySelector('#story-title');
+    const storyLine = document.querySelector('#story-line');
+    const storyNext = document.querySelector('#story-next');
+    const storyClose = document.querySelector('#story-close');
+    const storyClips = {
+      opening: {
+        title: '东溪的最后一班渡船',
+        lines: [
+          '外婆去对岸赶场。出门时，她把画着东溪的旧木版留给了小满。',
+          '说好了在太平渡口等。末班船的灯刚亮，雨就下来了。',
+          '小满撑开那把红伞，沿盐马古道下坡。江边那棵黄桷树，是他认路的记号。'
+        ]
+      },
+      ending: {
+        title: '伞下重逢',
+        lines: [
+          '小满：「我怕你找不到回来的路。」',
+          '外婆：「我远远就看见你的伞了。」',
+          '「走嘛，回家。」外婆把伞往小满那边挪了挪。两人的脚步留在了东溪的印画里。'
+        ]
+      }
+    };
+    const message = document.querySelector('#message');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const directions = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const cameraKeys = { a:'left', d:'right', w:'up', s:'down' };
+    const cameraSteps = { left:[-.10,0], right:[.10,0], up:[0,.052], down:[0,-.052] };
+    const stepsAround = Object.values(directions);
+    const motion = {};
+    const stampZoom = {};
+    let preview;
+    let itinerary;
+    let routeTimer;
+    let actionFrame = 0;
+    let cutEcho;
+    let paperLink;
+    let lampRipple;
+
+    let chapterIndex;
+    let sceneIndex;
+    let chapter;
+    let maps;
+    let portals;
+    let recursiveEdges;
+    let goals;
+    let state;
+    let active;
+    let history;
+    let reunionFrame;
+    let reunion = 0;
+    let offerRecovery = false;
+    let photoKey = '';
+    let clip;
+    let lineIndex;
+    let storyTimer;
+    let showRulesAfterStory = false;
+    let trailFrame;
+    let trailReveal = 1;
+    let reliefMode = false;
+    let reliefAligned = false;
+    let reliefView = null;
+
+    function neighbour(index, size, dr, dc) {
+      const row = Math.floor(index / size) + dr;
+      const col = index % size + dc;
+      return row >= 0 && row < size && col >= 0 && col < size ? row * size + col : -1;
+    }
+
+    function displayIndex(role, index, size) {
+      if (role === 'boat') return index;
+      return Math.floor(index / size) * size + size - 1 - index % size;
+    }
+
+    function center(index, size) {
+      return [(index % size + .5) * cell, (Math.floor(index / size) + .5) * cell];
+    }
+
+    function printName(depth) {
+      return depth ? `第 ${depth} 层 · ${depth % 2 ? '朱砂印' : '青墨印'}` : '大画';
+    }
+
+    function stampCuts(depth, dry = false) {
+      if (dry) return state.dryPrint;
+      return !state.fold || state.fold.cutDepth === depth ? state.cuts.stamp : [];
+    }
+
+    function foldedCells(space, depth) {
+      if (!state.fold) return [];
+      if (space === 'outer') return state.fold.outer;
+      const cell = state.fold.stamps[depth];
+      return cell === undefined ? [] : [cell];
+    }
+
+    function terrain(space, index, dry = false, depth = 1, imprint = foldedCells(space, depth)) {
+      const tile = maps[space].tiles[index];
+      if (imprint.includes(index)) return 'land';
+      const connection = chapter.trail?.[tile];
+      if (space === 'outer' && connection !== undefined) return state.trailPrint?.includes(connection) ? 'land' : 'gap';
+      if (space === 'stamp' && !dry && trailStone(space, index)) return 'land';
+      if (tile === '+') return (space === 'stamp' ? stampCuts(depth, dry) : state.cuts.outer).includes(index) ? 'land' : 'water';
+      if ('#BDT'.includes(tile)) return 'water';
+      if ('.sgeL'.includes(tile)) return 'land';
+      if (tile === '=') return state.gate ? 'water' : 'gate';
+      if (tile === 'h') return 'gap';
+      return tile === 'X' ? 'rock' : 'print';
+    }
+
+    function atWaitingBerth() {
+      const boat = state.positions.boat;
+      return boat.space === 'outer' && boat.index === chapter.fold.waitingBerth;
+    }
+
+    function hasFoldInk(depth) {
+      return state.fold.cutDepth === depth || state.fold.stamps[depth] === chapter.fold.seam;
+    }
+
+    function trailStone(space, index) {
+      const connection = space === 'outer' ? chapter.trail?.[maps.outer.tiles[index]]
+        : Object.values(chapter.trail ?? {}).includes(index) ? index : undefined;
+      return connection !== undefined && state.trailPrint?.includes(connection);
+    }
+
+    function trailComplete(path) {
+      return path !== null && Object.entries(chapter.trail).every(([symbol, index]) =>
+        path.includes(index) || state.lightSteps.includes(maps.outer.tiles.indexOf(symbol)));
+    }
+
+    function litLanding() {
+      const boat = state.positions.boat;
+      return chapter.lanterns?.find(light => light.space === boat.space && light.berth === boat.index);
+    }
+
+    function litFooting(index) {
+      return litLanding()?.step === index || (chapter.press && state.lightSteps.includes(index));
+    }
+
+    function atGoal(role) {
+      const actor = state.positions[role];
+      return actor.space === 'outer' && actor.index === goals[role];
+    }
+
+    function finished() {
+      return state.bridge && atGoal('child') && atGoal('boat');
+    }
+
+    function mountHint(id, read) {
+      const clue = document.getElementById(id);
+      const button = document.querySelector(`[aria-controls="${id}"]`);
+      let touchStart;
+      let handledTouch = false;
+      function set(text = '') {
+        clue.hidden = !text;
+        clue.textContent = text;
+        button.setAttribute('aria-expanded', String(Boolean(text)));
+        button.textContent = text ? '收起提示' : '查看提示';
+      }
+      const toggle = () => set(clue.hidden ? read() : '');
+      button.addEventListener('pointerdown', event => {
+        handledTouch = false;
+        if (event.pointerType === 'touch' && event.isPrimary) touchStart = event;
+      });
+      button.addEventListener('pointercancel', () => { touchStart = undefined; });
+      button.addEventListener('pointerup', event => {
+        if (touchStart?.pointerId !== event.pointerId) return;
+        const distance = Math.hypot(event.clientX - touchStart.clientX, event.clientY - touchStart.clientY);
+        touchStart = undefined;
+        if (distance > 10 || document.elementFromPoint(event.clientX, event.clientY) !== button) return;
+        // A tap right after orbiting the canvas can end without a browser click.
+        handledTouch = true;
+        toggle();
+      });
+      button.addEventListener('click', event => {
+        if (!handledTouch || event.detail === 0) toggle();
+        handledTouch = false;
+      });
+      return {
+        close: set,
+        refresh() {
+          if (!clue.hidden && clue.textContent !== read()) set();
+        }
+      };
+    }
+
+    function readFlatHint() {
+      const { child, boat } = state.positions;
+      if(state.heldImprint==='water')return '青色水影已经拓在纸上。可以压平木版，让船从青印这头驶到另一头，用掉这一次水影。';
+      if(state.heldImprint==='stone')return '灯阶已经拓好。可以压平木版，沿留下的金印走完最后一步。';
+      if (finished()) return chapter.press ? '两人已经重逢。可以保存右侧刚拓出的印画。'
+        : '两人已经会合。可以保存右侧的印画，也可以继续下一关。';
+
+      const lamp = litLanding();
+      if (lamp && child.space === 'outer' && !atGoal('child') && !state.lightSteps.includes(lamp.step)) {
+        return chapter.press ? '渡船停在内层的灯纹上。切到小满，踩上外层同样的灯纹，把这一级石阶踩实。'
+          : '渡船已照出一段石阶。让船停在这里，切到小满，沿金色倒影走到对岸。';
+      }
+      if (!chapter.press && lamp && child.index === lamp.step) return '小满还在倒影上。再走一步踏上实地，外婆就能继续行船。';
+      if (chapter.press && state.trailPrint !== null && !trailComplete(state.trailPrint)) {
+        return '点「回到航道岔口」。这一趟让船依次驶过 Ⅰ、Ⅱ 两格，再靠岸拓下航迹。';
+      }
+      if (atGoal('boat') && !state.bridge && (!chapter.registration || state.registered) && (!chapter.press || trailComplete(state.trailPrint))) {
+        return '外婆已经靠岸。切到渡船，点「放下踏板」，两人就有了会合的地方。';
+      }
+
+      if (chapter.registration) {
+        if (!state.registered && boat.space === 'stamp' && boat.index === portals.boat.edges[0].index) {
+          return '渡船已经进了朱框。切到渡船，点「盖印」，再接通青色水口。';
+        }
+        if (child.space === 'outer' && child.index === chapter.registration.edge[0]) {
+          if (!reliefMode) return '小满面前是断阶。点「揭回立体」，在立体木版上找两枚金色印记。';
+          return reliefAligned ? '印记已重合。点断阶另一头亮起的相邻格，让小满越过断阶。'
+            : '拖动左侧木版，让金色印记先左右对齐，再微调俯仰让它们完全重合。对齐时右边也会通水。';
+        }
+        if (!state.registered) return !paperCrossingOpen() && boat.space === 'outer'
+          ? '先在立体木版上重新对齐金色印记。右边通水时，让渡船驶入朱框。'
+          : '让渡船沿右边的水路驶到朱框的入口处盖印，航道就能留在纸上。';
+        const farSide = portals.boat.edges[1];
+        const exit = neighbour(maps.outer.tiles.indexOf(portals.boat.tile), maps.outer.size, farSide.dr, farSide.dc);
+        const boatIsAcross = boat.space === 'stamp' ? boat.index === farSide.index
+          : boat.index === exit || atGoal('boat') || boat.index === chapter.fold?.channel;
+        if (!boatIsAcross) {
+          if (!state.cuts.stamp.length) {
+            if (child.space === 'stamp') return '先让小满沿边缘回到大画，才能转动整块木版，接通印本深处的水路。';
+            if (boat.space === 'stamp' && boat.index === chapter.waterSpan.edge[0]) return waterSpanOpen()
+              ? '青色水口已接通。可以直接穿过，也可以点「拓住水影」，让船在木版压平后通行一次。'
+              : '让左边木版保持立体，转到两枚青色印记重合。金色石阶会错开，右边的断口会通水。';
+            if (boat.space === 'stamp' && boat.index === chapter.waterSpan.edge[1]) return '船已过青色水口，继续驶向印本的另一头。';
+            return '盖印之后，先让渡船驶到印本里的青色断口。小满晚些再下刀。';
+          }
+          return recover.hidden ? '刀槽已经切断小印版里的航道。用「撤回一步」回到下刀前，先让船穿过去。'
+            : '刀槽切断了航道。点「退回下刀前」，先让船穿过小印版。';
+        }
+      }
+
+      if (chapter.fold) {
+        const { fold } = state;
+        if (fold.outer.length) {
+          if (fold.outer.includes(chapter.fold.channel)) return '这道印占住了最后的水口。可以撤回落印，或让小满回到落印口重选方向。';
+          return '外婆可以沿蓝色窄口靠岸。让小满沿新印出的拐角下到渡口。';
+        }
+        if (boat.space === 'stamp') return '从右侧的箭头驶出印版，先停在大画等小满。';
+        if (child.space === 'outer') return '压平木版，从双框侧边进入朱砂层。';
+        if (child.depth === 1 && fold.traced) return '拐角已成形。走到底边的青绿箭头，预览大画上的两种印法。';
+        if (child.depth === 1 && fold.stamps[1] === chapter.fold.seam) return '短阶已回到朱砂层。踩过金边石阶，将它和原有石阶接成拐角。';
+        if (child.depth > 1 && hasFoldInk(child.depth)) return '把短阶带回上一层。走到青绿箭头，预览左右两口的印法。';
+        if (fold.cutDepth) return '检查哪一侧的出口能接上断口。可以退回，再从另一侧拓印。';
+        return '从侧边进入下一层，绕到虚线刀槽的正下方，刻一段短阶。';
+      }
+
+      if (chapter.press) {
+        if (state.cuts.stamp.length && (state.dryPrint === null || state.dryPrint.length)) {
+          return recover.hidden ? '下刀已经切断了江。用「撤回一步」回到下刀前，先在缆桩压印。'
+            : '江已经切断。点「退回下刀前」，再把船开到缆桩处压印。';
+        }
+        if (state.dryPrint === null) return interaction('boat')?.label === '压印留江'
+          ? '船已到缆桩。切到渡船，点「压印留江」，把完整的航道留在纸上。'
+          : '先把船驶到出发处旁边的缆桩。那里可以在下刀前印下一条完整的江。';
+      }
+
+      if (chapter.stampRows && (child.space === 'stamp' || !state.cuts.stamp.length)) {
+        if (child.space === 'outer') return reliefMode ? '点「压成平面」，沿石阶走进朱框。'
+          : '沿木板上亮起的石阶走到朱框，从箭头所指的一侧进入。';
+        if (state.cuts.stamp.length) return child.depth > 1 ? '刻痕已传到外层。走向边缘的青绿箭头，逐层返回。'
+          : '第 1 层底边的青绿箭头通向大画。走到箭头处就能回到渡口一侧。';
+        if (child.depth === 1) return '内层刀槽要从下方刻。沿石阶从侧面走进双框，换到刀槽所在的另一侧。';
+        return reliefMode ? '刀槽要在平面下刀。先压平木版，再靠近刀槽的下方。'
+          : '从虚线刀槽正下方下刀。如果这一侧够不到刀槽，可以再进一层，换到另一侧。';
+      }
+
+      if (chapter.press) {
+        if (!state.gate) return interaction('child')?.label === '拉开船闸' ? '小满已经站在闸绳前。点「拉开船闸」。'
+          : '带小满走到木板下方的闸绳，打开右边的船闸。';
+        if (state.trailPrint === null) {
+          if (state.lightSteps.length && trailComplete(state.boatTrail)) return atGoal('boat')
+            ? '灯印和航迹已经接齐。点「拓下航迹」，把最后一段断阶拓出来。'
+            : '两级石阶都有了着落。把船开出旧印，在渡口拓下这趟航迹。';
+          if (atGoal('boat')) return trailComplete(state.boatTrail) ? '两枚记号都经过了。现在点「拓下航迹」。'
+            : '这趟还少了接印点。点「拓下航迹」后可以回到航道岔口重走。';
+          if (boat.space === 'outer') return '让船驶过打开的船闸，进蓝框里的旧印。';
+          return trailComplete(state.boatTrail) ? '航迹已串起 Ⅰ 和 Ⅱ。沿蓝色水路驶出旧印，去渡口拓下航迹。'
+            : '可以绕路经过 Ⅰ 和 Ⅱ，再拓下航迹。也可以沿短水道逐盏停船，让小满在外层踩实灯照出的石阶。';
+        }
+        if (child.index === chapter.finalSpan.edge[0] && !atGoal('child')) return reliefAligned && reliefMode
+          ? '印记对上了。点亮起的渡口石阶，走向船灯。'+(state.lightSteps.length?'小满踩过灯影，也可以「拓住灯阶」，压平后走最后一步。':'')
+          : '第二级石阶和渡口隔着一截空。揭回立体，对齐两枚金色印记。';
+        return '右边的航迹已经拓成两格石阶。切到小满，沿新石阶走向渡口。';
+      }
+
+      if (chapter.registration) return atGoal('child') ? '让渡船穿过右边的小印版，从另一侧驶出，再靠到渡口。'
+        : '小满已经回到大画。沿木板上接通的石阶走到渡口。';
+
+      const boatAtStart = boat.index === maps.outer.tiles.indexOf('B');
+      if (boatAtStart && state.cuts.outer.includes(chapter.sharedCut)) return '窄口已经被刻断，船还在外侧。撤回到下刀前，先让船驶过窄口。';
+      if (boatAtStart || boat.index === chapter.sharedCut) return '先开船驶过出发处的窄口。渡船离开带刀纹的水格后，小满才有机会利用这格。';
+      if (atGoal('child')) return '渡船已过窄口。沿深蓝航道绕上去，驶向有木栈桥标记的渡口。';
+      if (state.cuts.outer.includes(chapter.sharedCut)) return '刚刻下的那格已经成了石阶。小满可以踩上去，沿凹处走到渡口。';
+      if (state.cuts.outer.length >= chapter.allowance) return '刻刀用完了。可以撤回到还有一刀时，再刻与窄口对应的虚线格。';
+      return '船已经离开窄口。让小满从起点沿同一列向上走，找与窄口对应的虚线刀槽。';
+    }
+
+    function say(text = '', result = '') {
+      message.textContent = text;
+      message.dataset.result = result;
+      if (result === 'blocked') riverSound.play('blocked');
+    }
+
+    function perform(change, text, sound) {
+      history.push({ state: structuredClone(state), active });
+      preview = undefined;
+      change();
+      if (sound) riverSound.play(sound);
+      updateInkProgress();
+      const newPrint = atGoal('child') && state.impression === null;
+      if (newPrint) {
+        state.impression = structuredClone(state.cuts);
+        if (state.fold) state.impression.fold = state.fold.outer.slice();
+        if (state.lightSteps.length) state.impression.lights = state.lightSteps.slice();
+        if (chapter.trail) state.impression.trail = state.trailPrint.slice();
+      }
+      render();
+      if (!finished()) {
+        say(newPrint ? `${text ? `${text} ` : ''}右边已拓出本关印画。` : text);
+        return;
+      }
+      say(chapter.sharedCut && state.lightSteps.length ? '小满收起伞，回望刚才落脚的地方。灯一移开，那里又是一条江。' : chapter.ending, 'success');
+      riverSound.play('finish');
+      if (chapter.press) animateReunion();
+    }
+
+    function updateInkProgress() {
+      const carved = state.cuts.outer.length + state.cuts.stamp.length > 0;
+      const boat = state.positions.boat;
+      const child = state.positions.child;
+      let progress = 0;
+      if (chapter.registration) {
+        if ((child.space === 'outer' && child.index === chapter.registration.edge[1]) || boat.space === 'stamp') progress = 28;
+        if (state.registered) progress = 53;
+        if (carved) progress = 65;
+        if (state.fold?.traced) progress = 80;
+        if (state.fold?.outer.length) progress = 92;
+      } else if (chapter.press) {
+        if (state.dryPrint !== null && state.dryPrint.length === 0) progress = 28;
+        if (carved) progress = 49;
+        if (state.gate) progress = 66 + 7*state.lightSteps.length;
+        if (state.trailPrint !== null && trailComplete(state.trailPrint)) progress = 86;
+      } else {
+        if (boat.space === 'outer' && boat.index === chapter.boatRevealCell) progress = 28;
+        if (carved || state.lightSteps.length) progress = 54;
+        if (atGoal('boat')) progress = 76;
+      }
+      state.inkProgress = Math.max(state.inkProgress, progress);
+    }
+
+    function moveTo(role, space, index, text = '', depth = state.positions[role].depth ?? 1, applyImprint) {
+      const previous = state.positions[role];
+      const fromDepth = previous.space === 'stamp' ? previous.depth : 0;
+      const toDepth = space === 'stamp' ? depth : 0;
+      const sound = applyImprint ? 'stamp' : fromDepth < toDepth ? 'open' : fromDepth > toDepth ? 'return' : role === 'boat' ? 'boat' : 'foot';
+      const arrivingLamp = role === 'boat' && chapter.lanterns?.find(light => light.space === space && light.berth === index);
+      if (arrivingLamp) {
+        riverSound.play('align');
+        if (!reducedMotion.matches) {
+          lampRipple = { light: arrivingLamp, start: performance.now() };
+          scheduleActionPaint();
+        }
+      }
+      animateMove(role, previous, { space, index, depth });
+      perform(() => {
+        applyImprint?.();
+        if(state.heldImprint==='water'&&role==='boat'&&space==='stamp'&&previous.space===space&&
+          chapter.waterSpan.edge.includes(previous.index)&&chapter.waterSpan.edge.includes(index))state.heldImprint=null;
+        if(state.heldImprint==='stone'&&role==='child'&&previous.space===space&&isReliefSpan(space,previous.index,index))state.heldImprint=null;
+        if (role === 'child' && space === 'outer' && litLanding()?.step === index && !state.lightSteps.includes(index)) {
+          state.lightSteps.push(index);
+        }
+        if (chapter.trail && role === 'boat' && space === 'stamp' && state.trailPrint === null) {
+          if (previous.space === 'outer') state.boatTrail = [index];
+          else {
+            const visited = state.boatTrail.indexOf(index);
+            if (visited < 0) state.boatTrail.push(index);
+            else state.boatTrail.length = visited + 1;
+          }
+        }
+        state.positions[role] = space === 'stamp' ? { space, index, depth } : { space, index };
+        if (state.fold && role === 'child' && toDepth === 1 && state.fold.stamps[1] === chapter.fold.seam && index === chapter.fold.seam) {
+          state.fold.traced = true;
+        }
+        if (fromDepth !== toDepth) riverSound.theme(chapterIndex,state.positions.child.depth ?? state.positions.boat.depth ?? 0);
+      }, text, sound);
+    }
+
+    function cutBlock(space, index) {
+      if (state.fold && state.positions.child.depth === 1) return '这一层等着接印。请进双框，在更深处刻出短阶。';
+      if (state.cuts.outer.length + state.cuts.stamp.length >= chapter.allowance) {
+        return '这一版的刀数用完了。';
+      }
+      const boat = state.positions.boat;
+      const onSamePrint = space === 'outer' || state.dryPrint === null;
+      return onSamePrint && boat.space === space && boat.index === index ? '渡船正好在这一格。' : '';
+    }
+
+    function cut(space, index) {
+      let feedback = '这格已刻成石阶。';
+      if (space === 'stamp') {
+        feedback = state.fold ? '短阶刻好了。走到青绿箭头，把这段石阶拓回上一层。'
+          : state.dryPrint === null ? '刻痕传到了每一层，两枚试印也一起变了。'
+          : '刻痕传到了每一层，已经压印的江依然留在纸上。';
+      }
+      if (!reducedMotion.matches) {
+        cutEcho = { space, index, start: performance.now() };
+        scheduleActionPaint();
+      }
+      perform(() => {
+        state.cuts[space].push(index);
+        if (state.fold) state.fold.cutDepth = state.positions.child.depth;
+      }, feedback, 'cut');
+    }
+
+    function exitEdges(role, actor) {
+      return actor.depth > 1 ? recursiveEdges : portals[role].edges;
+    }
+
+    function isReliefSpan(space, first, second) {
+      const edge = (chapter.registration ?? chapter.finalSpan)?.edge;
+      return space === 'outer' && edge && first !== second && edge.includes(first) && edge.includes(second);
+    }
+
+    function paperCrossingOpen() {
+      return state.registered || (reliefMode && reliefAligned);
+    }
+
+    function waterSpanOpen() {
+      return state.registered && (state.heldImprint==='water'||(reliefMode && reliefView==='water'));
+    }
+
+    function moveIntent(role, dr, visibleDc, actor = state.positions[role]) {
+      const dc = role === 'child' ? -visibleDc : visibleDc;
+      const map = maps[actor.space];
+      const index = neighbour(actor.index, map.size, dr, dc);
+      const portal = portals[role];
+
+      if (index < 0) {
+        const edge = actor.space === 'stamp' && exitEdges(role, actor).find(item => item.index === actor.index && item.dr === dr && item.dc === dc);
+        return edge ? { kind: 'exit', edge } : { kind: 'blocked', text: '这边没有出口。' };
+      }
+
+      if (role === 'boat' && !chapter.press && litLanding() && state.positions.child.index === litLanding().step) {
+        return { kind: 'blocked', text: '小满还站在灯影上。等他踏上实地，船就能走了。' };
+      }
+
+      const tile = map.tiles[index];
+      const dry = role === 'boat' && actor.space === 'stamp' && state.dryPrint !== null;
+      const ground = role === 'child' && actor.space === 'outer' && litFooting(index) ? 'land' : terrain(actor.space, index, dry, actor.depth ?? 1);
+      if (chapter.fold && role === 'boat' && actor.space === 'outer' && actor.index === chapter.fold.waitingBerth) {
+        if (tile === 'C') return { kind: 'blocked', text: '外婆已驶出内印，在这里等小满。' };
+        if (index === chapter.fold.channel && !state.fold.outer.length) {
+          return { kind: 'blocked', text: '最后的水口还没套准。等小满把拐角拓回大画。' };
+        }
+        if (index === chapter.fold.channel && ground === 'land') {
+          return { kind: 'blocked', text: '拐角占住了水口。请让小满翻印，或撤回上次落印。' };
+        }
+      }
+      if (role === 'child' && isReliefSpan(actor.space, actor.index, index) && state.heldImprint!=='stone' && (!reliefMode || !reliefAligned)) {
+        return { kind: 'blocked', text: '石阶跨着一段空，需要揭回立体并让印记重合。' };
+      }
+      if (tile === 'R') {
+        const edge = recursiveEdges.find(item => item.dc === dc && dr === 0);
+        return role === 'child' && edge ? { kind: 'nest', index, edge }
+          : { kind: 'blocked', text: '双框要让孩子从左右两侧进入。' };
+      }
+      if (ground === 'print') {
+        const edge = portal.edges.find(item => item.dr === -dr && item.dc === -dc);
+        if (chapter.registration && actor.space === 'outer') {
+          if (role === 'boat' && tile === 'C' && dr === 1 && !paperCrossingOpen()) {
+            return { kind: 'blocked', text: '试印里的渡口还断着。' };
+          }
+          if (role === 'child' && tile === 'A' && !state.registered) {
+            return { kind: 'blocked', text: '朱框还没打开。' };
+          }
+          if (role === 'child' && tile === 'A' && chapter.fold && !atWaitingBerth() && !state.fold.outer.length) {
+            return { kind: 'blocked', text: '先让外婆穿过青色水口，驶出右边的印版。' };
+          }
+        }
+        return tile === portal.tile && edge ? { kind: 'enter', index, edge }
+          : { kind: 'blocked', text: '小印版要从标着箭头的那一边进去。' };
+      }
+      if (role === 'child' && tile === '+' && ground === 'water') {
+        if (actor.space === 'stamp' && dr !== -1) return { kind: 'blocked', text: '刀槽只能从下方刻。' };
+        const text = cutBlock(actor.space, index);
+        return text ? { kind: 'blocked', text } : { kind: 'cut', index };
+      }
+      if (ground !== (role === 'child' ? 'land' : 'water')) {
+        if (role === 'child' && ground === 'gap') return { kind: 'blocked', text: '这里是接印口，石阶还没拓出来。' };
+        if (role === 'boat' && ground === 'gate') return { kind: 'blocked', text: '船闸还关着。' };
+        if (role === 'boat' && actor.space === 'stamp' && tile === '+') {
+          return { kind: 'blocked', index, recover: true, text: '这一格的江已经断了。' };
+        }
+        return { kind: 'blocked', text: role === 'child' ? '孩子只能走木板上的凹处。' : '渡船只能走深蓝的航道。' };
+      }
+      const wetEdge = chapter.waterSpan?.edge;
+      if (role === 'boat' && actor.space === 'stamp' && wetEdge?.includes(actor.index) && wetEdge.includes(index) && !waterSpanOpen()) {
+        return { kind: 'blocked', text: state.registered ? '印本里的青色水口断着。' : '先回朱框入口盖印。' };
+      }
+      return { kind: 'move', index };
+    }
+
+    function step(role, dr, visibleDc) {
+      if (finished()) return;
+      const actor = state.positions[role];
+      const intent = moveIntent(role, dr, visibleDc);
+      if (intent.kind === 'blocked') {
+        if (intent.recover) {
+          offerRecovery = true;
+          render();
+        }
+        say(intent.text, 'blocked');
+        return;
+      }
+      if (intent.kind === 'exit') return leaveStamp(role, intent.edge);
+      if (role === 'child' && chapter.registration && reliefMode && (intent.kind === 'enter' || intent.kind === 'nest')) {
+        return say('朱框的入口在纸面上。', 'blocked');
+      }
+      if (intent.kind === 'enter') return moveTo(role, 'stamp', intent.edge.index, chapter.trail && role === 'boat'
+        ? '船进了旧印。'
+        : chapter.registration && role === 'boat' && !state.registered ? '外婆驶到了朱框入口。'
+          : role === 'child' ? `进入${printName(1)}。` : '进入第 1 层。', 1);
+      if (intent.kind === 'nest') {
+        const depth = actor.depth + 1;
+        return moveTo(role, 'stamp', intent.edge.index, `进入${printName(depth)}。小满从印版另一侧落脚。`, depth);
+      }
+      const { index } = intent;
+      if (intent.kind === 'cut') {
+        if (reliefMode) return say('刀槽只能在平面下刀。', 'blocked');
+        return cut(actor.space, index);
+      }
+
+      let text = '';
+      if (role === 'boat' && chapter.lanterns?.some(light => light.space === actor.space && light.berth === index)) {
+        text = chapter.press ? '灯光穿过了小印版。外层有一级石阶亮了起来。' : '船灯正对石壁上的灯纹，倒影搭成了一段路。';
+      } else if (role === 'child' && actor.space === 'outer' && litLanding()?.step === index) {
+        text = chapter.press ? '湿墨收住了小满的脚印。这一级石阶留下了。' : '水在脚下轻轻晃。外婆替小满稳住了灯。';
+      } else if (role === 'child' && isReliefSpan(actor.space, actor.index, index)) {
+        text = chapter.finalSpan ? '小满跨过了最后一段断阶，到了船灯旁。' : '小满走过了立体断阶。';
+      } else if (role === 'child' && state.fold && actor.depth === 1 && state.fold.stamps[1] === index && index === chapter.fold.seam && !state.fold.traced) {
+        text = '短阶和旧石阶接成了拐角。沿底边箭头，把它拓回大画。';
+      } else if (actor.space === 'outer' && index === goals[role]) {
+        text = role === 'boat'
+          ? '渡船已靠岸。' : '小满走到了渡口。';
+      } else if (role === 'child' && actor.space === 'outer' && maps.outer.tiles[index] === 'L' && !state.gate) {
+        text = '小满摸到了闸绳。';
+      } else if (role === 'boat' && actor.space === 'outer' && maps.outer.tiles[index] === 'T') {
+        text = state.dryPrint === null ? '船停在缆桩旁。' : '江湾的样子已经压在纸上。';
+      }
+      moveTo(role, actor.space, index, text);
+    }
+
+    function leaveStamp(role, edge) {
+      const actor = state.positions[role];
+      if (chapter.fold && role === 'child') {
+        if (reliefMode) return say('把木版压成平面，再沿箭头套印。','blocked');
+        if (actor.depth > 1 && hasFoldInk(actor.depth)) return offerInnerImprint(actor.depth, edge);
+        if (actor.depth === 1 && edge.dr === 1) {
+          if (!state.fold.traced) return say('拐角还没接好。先把短阶拓回来，再踩过那块金边石阶。','blocked');
+          if (!atWaitingBerth()) return say('先让外婆回到落印口旁的泊位，再翻印。','blocked');
+          return offerOuterImprint();
+        }
+      }
+      if (actor.depth > 1) {
+        const stamp = maps.stamp;
+        const parentIndex = neighbour(stamp.tiles.indexOf('R'), stamp.size, -edge.dr, -edge.dc);
+        const depth = actor.depth - 1;
+        const cutNote = !state.fold && state.cuts.stamp.length ? '内层的刻痕在这里也看得见。' : '';
+        return moveTo(role, 'stamp', parentIndex, `回到${printName(depth)}。${cutNote}`, depth);
+      }
+      const outer = maps.outer;
+      const entrance = outer.tiles.indexOf(portals[role].tile);
+      const index = neighbour(entrance, outer.size, edge.dr, edge.dc);
+      moveTo(role, 'outer', index, `${names[role]}从印版边缘回到了大画。`);
+    }
+
+    function paintImprintChoice(selected) {
+      const { space, depth, options } = imprintOffer;
+      const { cells, landing, message, channel } = options[selected];
+      const { size, tiles } = maps[space];
+      imprintOffer.selected = selected;
+      imprintOptions.forEach((button, index) => {
+        button.textContent = options[index].label;
+        button.setAttribute('aria-pressed', String(index === selected));
+      });
+      imprintResult.textContent = message;
+      imprintBoards.forEach((board, side) => {
+        const role = roles[side];
+        board.style.gridTemplateColumns = `repeat(${size},minmax(0,1fr))`;
+        board.replaceChildren(...Array.from(tiles, (_, display) => {
+          const index = displayIndex(role, display, size);
+          const tile = document.createElement('span');
+          const before = terrain(space, index, false, depth, []);
+          const after = terrain(space, index, false, depth, cells);
+          tile.dataset.kind = side ? before : after;
+          if (cells.includes(index) && !side) tile.dataset.effect = 'stone';
+          if (before === 'water' && after === 'land' && side) {
+            tile.dataset.effect = 'blocked';
+            if (index === channel) tile.textContent = '断';
+          } else if (side && index === channel) tile.textContent = '通';
+          if (!side && index === landing) tile.textContent = '小满';
+          if (space === 'outer' && side && index === chapter.fold.waitingBerth) tile.textContent = '船';
+          if (space === 'outer' && index === goals[role]) tile.textContent = '岸';
+          return tile;
+        }));
+      });
+    }
+
+    function openImprintChoice(offer, selected) {
+      stopRoute();
+      imprintOffer = offer;
+      imprintTitle.textContent = offer.space === 'outer' ? '把拐角拓回大画' : `把短阶拓回第 ${offer.depth} 层`;
+      document.querySelector('#imprint-paper-label').textContent = offer.space === 'outer' ? '外婆的航道' : '同层试印';
+      paintImprintChoice(selected);
+      imprintDialog.showModal();
+      imprintOptions[selected].focus();
+    }
+
+    function offerInnerImprint(depth, edge) {
+      const parent = depth - 1;
+      const { seam, spur } = chapter.fold;
+      const { size, tiles } = maps.stamp;
+      const options = recursiveEdges.map(side => {
+        const connects = side.dc > 0;
+        return {
+          label: connects ? '左口套印' : '右口套印',
+          cells: [connects ? seam : spur],
+          landing: neighbour(tiles.indexOf('R'), size, -side.dr, -side.dc),
+          message: connects ? '短阶正好落在断口上。回去后，从旧石阶踏上这块新阶。'
+            : '短阶落在了旁边的岔口，原来的断口仍然断开。'
+        };
+      });
+      openImprintChoice({ space: 'stamp', depth: parent, options }, recursiveEdges.indexOf(edge));
+    }
+
+    function offerOuterImprint() {
+      const { turns, landing, channel } = chapter.fold;
+      const options = turns.map((cells, index) => ({
+        label: index === 0 ? '贴江落印' : '绕岸落印', cells, landing, channel,
+        message: index === 0 ? '小满走得近一些。右边标着「断」的水口会被石阶盖住。'
+          : '小满沿岸绕过去。右边标着「通」的水口仍能行船。'
+      }));
+      const selected = state.fold.outer.length && !state.fold.outer.includes(channel) ? 1 : 0;
+      openImprintChoice({ space: 'outer', depth: 0, options }, selected);
+    }
+
+    imprintOptions.forEach((option, index) => option.addEventListener('click', () => paintImprintChoice(index)));
+    document.querySelector('#imprint-cancel').addEventListener('click', () => { imprintOffer = undefined; imprintDialog.close(); });
+    imprintDialog.addEventListener('cancel', () => { imprintOffer = undefined; });
+    imprintConfirm.addEventListener('click', () => {
+      const { space, depth, options, selected } = imprintOffer;
+      const { cells, landing, message } = options[selected];
+      imprintOffer = undefined;
+      imprintDialog.close();
+      moveTo('child', space, landing, message, depth, () => {
+        if (space === 'outer') {
+          state.fold.outer = cells;
+          state.impression = null;
+        } else {
+          if (depth === 1 && state.fold.stamps[1] !== cells[0]) state.fold.traced = false;
+          state.fold.stamps[depth] = cells[0];
+        }
+      });
+    });
+
+    function interaction(role) {
+      const actor = state.positions[role];
+      if (role==='child' && chapter.fold && actor.space==='outer' && actor.index===chapter.fold.landing &&
+          state.fold.outer.length && atWaitingBerth() && !reliefMode) {
+        return { label: '重选落印', action: offerOuterImprint };
+      }
+      if(!state.heldImprint && reliefMode){
+        if(role==='boat'&&chapter.waterSpan&&state.registered&&reliefView==='water'&&actor.space==='stamp'&&actor.index===chapter.waterSpan.edge[0])
+          return {label:'拓住水影',action:()=>perform(()=>{state.heldImprint='water';},'青色水影留在纸上了。转开木版或压平后，渡船仍能过这个水口一次。','stamp')};
+        if(role==='child'&&chapter.finalSpan&&actor.space==='outer'&&actor.index===chapter.finalSpan.edge[0]&&reliefAligned&&state.lightSteps.length&&trailComplete(state.trailPrint))
+          return {label:'拓住灯阶',action:()=>perform(()=>{state.heldImprint='stone';},'外婆的灯和航迹叠成一枚金印。压平木版，小满也能走完这一级。','stamp')};
+      }
+      if (chapter.registration && role === 'boat' && !state.registered && actor.space === 'stamp'
+        && actor.index === portals.boat.edges[0].index) {
+        return { label: '盖印', action: () => perform(() => { state.registered = true; }, '盖印完成。沿青色水口驶出印版，小满就能进入朱框。', 'stamp') };
+      }
+      if (actor.space === 'stamp') {
+        const edge = exitEdges(role, actor).find(item => item.index === actor.index);
+        if (edge) {
+          const canPrint = chapter.fold && role === 'child' && (actor.depth > 1 ? hasFoldInk(actor.depth) : edge.dr === 1);
+          const label = canPrint ? (actor.depth > 1 ? '预览短阶落印' : '预览拐角落印')
+            : actor.depth > 1 ? `返回第 ${actor.depth - 1} 层` : '走出小印版';
+          return { label, action: () => leaveStamp(role, edge) };
+        }
+      }
+      if (role === 'boat' && actor.space === 'outer' && maps.outer.tiles[actor.index] === 'T' && state.dryPrint === null) {
+        return { label: '压印留江', action: () => {
+          const late = state.cuts.stamp.length > 0;
+          offerRecovery = late;
+          perform(() => { state.dryPrint = state.cuts.stamp.slice(); }, late
+            ? '这张纸印下的是断开的江。可以退回下刀前重试。'
+            : '江湾的蓝色航道留在纸上了。', 'stamp');
+        } };
+      }
+      if (role === 'child' && actor.space === 'outer' && maps.outer.tiles[actor.index] === 'L' && !state.gate) {
+        return { label: '拉开船闸', action: () => perform(() => { state.gate = true; }, '船闸开了。', 'turn') };
+      }
+      if (role === 'boat' && chapter.trail && atGoal('boat') && state.trailPrint === null) {
+        return { label: '拓下航迹', action: () => {
+          const path = state.boatTrail.slice();
+          perform(() => { state.trailPrint = path; }, trailComplete(path)
+            ? (state.lightSteps.length ? '船走过的水路和小满踩下的灯印，一起留在纸上。' : '船走过的两格印成了石阶。')
+            : '船靠了岸，但这条航迹没接齐石阶。', 'stamp');
+          if (Object.values(chapter.trail).some(index => path.includes(index))) animateTrail();
+        } };
+      }
+      if (role === 'boat' && atGoal('boat') && !state.bridge) {
+        return { label: '放下踏板', action: () => perform(() => { state.bridge = true; }, '踏板放下了。', 'turn') };
+      }
+      return null;
+    }
+
+    function select(role) {
+      active = role;
+      render();
+    }
+
+    function roundedRect(ctx, x, y, width, height, radius, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, height, radius);
+      ctx.fill();
+    }
+
+    function fillShape(ctx, color, points) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawBank(ctx, x, y, index) {
+      const outline = [[x-47,y+35],[x-38,y+18],[x-25,y+15],[x-10,y-6],[x+8,y-11],[x+16,y-20],[x+28,y-14],[x+47,y+11],[x+47,y+46],[x-47,y+46]];
+      fillShape(ctx, riverArt.gradient(ctx,x-23,y-19,x+8,y+39,['#94a79b','#697f79','#4b6360']), outline);
+      ctx.strokeStyle = '#c8cfab60';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const step of [0,9,19]) {
+        ctx.moveTo(x-41+step*.22,y+34+step*.4);
+        ctx.quadraticCurveTo(x-10,y+20+step,x+12,y-3+step);
+        ctx.quadraticCurveTo(x+31,y-14+step*.55,x+46,y+12+step);
+      }
+      ctx.stroke();
+      const bank = (index*7 + Math.floor(index/5)*3) % 9;
+      if (bank < 3) return;
+      if (bank < 6) {
+        ctx.save();
+        ctx.translate(x,y);
+        fillShape(ctx,'#544e43',[[-19,31],[-7,18],[-5,-1],[-23,-16],[-19,-19],[-2,-9],[9,-24],[13,-20],[4,-3],[5,17],[14,27],[2,24]]);
+        for (const [cx,cy,r] of [[-20,-17,15],[-9,-28,18],[8,-28,16],[20,-19,14],[-7,-14,19]]) {
+          ctx.beginPath();
+          ctx.ellipse(cx,cy,r,r*.65,-.17,0,Math.PI*2);
+          ctx.fillStyle=riverArt.gradient(ctx,cx,cy-r*.65,cx+2,cy+r*.65,['#8e9980','#536e63','#304d4d']);
+          ctx.fill();
+          ctx.strokeStyle='#bec5a785'; ctx.lineWidth=1;
+          ctx.beginPath();
+          for (let i=0;i<5;i++) {
+            const lx=cx-r*.55+i*r*.24, ly=cy-2-(i*7%5);
+            ctx.moveTo(lx,ly); ctx.lineTo(lx+4,ly-2);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle='#c1a47a'; ctx.beginPath();
+        ctx.moveTo(-16,-10); ctx.quadraticCurveTo(-11,2,-15,12);
+        ctx.moveTo(1,-4); ctx.quadraticCurveTo(-4,10,0,18);
+        ctx.stroke(); ctx.restore();
+        return;
+      }
+      const facade = riverArt.gradient(ctx,x-19,y-12,x+19,y+14,['#b89771','#7d6554','#53483f']);
+      ctx.fillStyle = '#4b493f';
+      for (const post of [-16, 1, 15]) ctx.fillRect(x + post, y + 6, 2.6, 25 - post*.36);
+      ctx.fillStyle = facade;
+      ctx.fillRect(x - 19, y - 14, 37, 25);
+      ctx.beginPath();
+      ctx.moveTo(x-29,y-12);
+      ctx.quadraticCurveTo(x-20,y-18,x-12,y-30);
+      ctx.quadraticCurveTo(x+3,y-27,x+12,y-29);
+      ctx.quadraticCurveTo(x+20,y-16,x+29,y-12);
+      ctx.quadraticCurveTo(x+9,y-10,x-9,y-12);
+      ctx.closePath();
+      ctx.fillStyle = riverArt.gradient(ctx,x-11,y-31,x+4,y-10,['#87999a','#536b70','#253f4b']);
+      ctx.fill();
+      ctx.strokeStyle = '#c7c6aa85';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      for (const left of [-12, 2]) {
+        riverArt.glow(ctx,x+left+4,y-1,14,'#ffc26a85');
+        ctx.fillStyle = '#f6cd8f';
+        ctx.fillRect(x + left, y - 6, 8, 10);
+        ctx.fillStyle = '#9d6c4a';
+        ctx.fillRect(x + left + 3.6, y - 6, 1, 10);
+      }
+      ctx.fillStyle = '#544a40';
+      ctx.fillRect(x - 21, y + 10, 42, 2);
+    }
+
+    function drawArrow(ctx, x, y, dr, dc, radius = 6, color = '#ffd794') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(dr, dc));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(-radius, -radius);
+      ctx.lineTo(-radius, radius);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStamp(ctx, role, x, y, tile) {
+      const dry = tile === 'C' && state.dryPrint !== null;
+      const nested = tile === 'R';
+      const wetBridge = chapter.registration && tile === 'C' && role === 'boat' && paperCrossingOpen();
+      const targetDepth = nested && role === 'child' ? state.positions.child.depth + 1 : 0;
+      const targetInk = targetDepth ? stampStyle(targetDepth) : null;
+      const colors = targetInk?.board ?? (dry ? ['#f5cc8c','#9c593b'] : wetBridge ? ['#79aaa1','#284f5b'] : ['#c17258','#622e3a']);
+      roundedRect(ctx, x - 46, y - 46, 92, 92, 6, riverArt.gradient(ctx,x-46,y-46,x+38,y+45,colors));
+      ctx.strokeStyle = '#ffdfa681';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(x-43,y-43,86,86);
+      roundedRect(ctx, x-35, y-35, 70, 70, 3, '#261a24c9');
+      if (nested) {
+        ctx.strokeStyle = targetInk?.edge ?? '#ffcf91';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 42, y - 42, 84, 84);
+        ctx.strokeRect(x - 37, y - 37, 74, 74);
+      }
+      const { size, tiles } = maps.stamp;
+      const pitch = 68 / size;
+      for (let i = 0; i < tiles.length; i++) {
+        const index = displayIndex(role, i, size);
+        const sx = x - 34 + index % size * pitch;
+        const sy = y - 34 + Math.floor(index / size) * pitch;
+        const depth = targetDepth || 1;
+        const kind = terrain('stamp', i, dry, depth);
+        const ink = { rock: '#a99d90', water: '#274a64', land: '#f6e5c6', print: '#a65648' };
+        roundedRect(ctx, sx, sy, pitch - 1, pitch - 1, 2, ink[kind]);
+        if (stampCuts(depth, dry).includes(i)) {
+          ctx.strokeStyle = '#e38c58';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx + 1, sy + 1, pitch - 3, pitch - 3);
+        }
+      }
+      if (role === 'boat' && tile === 'C' && chapter.trail && state.trailPrint !== null) {
+        inkTrail(ctx, state.trailPrint, i => [x - 34 + (i % size + .5) * pitch, y - 34 + (Math.floor(i / size) + .5) * pitch], 2.8);
+      }
+      const entries = portals[role].tile === tile ? portals[role].edges
+        : (nested && role === 'child' ? recursiveEdges : []);
+      for (const edge of entries) {
+        const side = role === 'child' && !nested ? -edge.dc : edge.dc;
+        drawArrow(ctx, x + side * 40, y + edge.dr * 40, -edge.dr, -side, 6, targetInk?.edge);
+      }
+      if (targetDepth) stampLabel(ctx, x, y+31, `去 ${targetDepth} 层`, targetInk);
+      if (chapter.registration && role === 'child' && tile === 'A' && !state.registered) {
+        ctx.strokeStyle = '#edbb80';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x - 24, y + 24);
+        ctx.lineTo(x + 24, y - 24);
+        ctx.stroke();
+      }
+    }
+
+    const woodTones = {
+      rock: ['#253740a1','#12212bd1'], water: ['#a56f4663','#613b32a0'],
+      land: ['#59494368','#382c35a1'], gate: ['#90674d','#503f3f'], gap: ['#3a4653','#1f2633']
+    };
+    const stampStyles = [
+      {
+        board: ['#d7a17f','#633636'], field: ['#bc765ad9','#824337e9'],
+        ground: ['#93554edb','#4c2a31ef'], edge: '#ffbe91', ink: '#512f3a',
+        path: ['#f8dab1','#d6a37f','#f0c499'],
+        stone: ['#f1c29b','#ac685d'], wall: ['#b97760','#875355']
+      },
+      {
+        board: ['#719b9d','#173b4f'], field: ['#487a83dc','#244659f2'],
+        ground: ['#375d6ede','#142838ef'], edge: '#a4e0df', ink: '#143142',
+        path: ['#d4e9e5','#96c4c7','#c0ded9'],
+        stone: ['#c2dbdb','#648b9c'], wall: ['#55808e','#3c5773']
+      }
+    ];
+
+    function stampStyle(depth) {
+      return stampStyles[(depth-1)%stampStyles.length];
+    }
+
+    function stampLabel(ctx, x, y, label, style) {
+      ctx.save();
+      ctx.font = '700 17px system-ui, "Microsoft YaHei", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      const width = Math.min(94,ctx.measureText(label).width+14);
+      roundedRect(ctx, x-width/2, y-12, width, 24, 3, style.ink);
+      ctx.fillStyle = style.edge;
+      ctx.fillText(label,x,y+1,width-8);
+      ctx.restore();
+    }
+
+    function drawPrintGrain(ctx, x, y, index, depth, style) {
+      const phase = index % 5;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = style.edge;
+      ctx.globalAlpha = .29;
+      ctx.beginPath();
+      for (let i=0;i<5;i++) {
+        const at = i*9-18+phase;
+        if (depth % 2) {
+          ctx.moveTo(-42,at+9);
+          ctx.lineTo(-28,at+2);
+          ctx.lineTo(-11,at+4);
+          ctx.lineTo(6,at-8);
+          ctx.lineTo(23,at-7);
+          ctx.lineTo(42,at-15);
+        } else {
+          ctx.moveTo(-42,at-7);
+          ctx.bezierCurveTo(-17,at-22,4,at+17,42,at+3);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    const paperTones = {
+      rock: ['#a4b2a2','#748980'], water: ['#28576d','#162f4a'],
+      land: ['#eddec0','#cbb690'], gate: ['#526972','#293e53'], gap: ['#abac95','#797a6c']
+    };
+
+    const paperWash = document.createElement('canvas');
+    paperWash.width = paperWash.height = 500;
+    function refreshPaperWash() {
+      const ctx = paperWash.getContext('2d');
+      if (!valley.complete || !valley.naturalWidth) return;
+      ctx.clearRect(0,0,500,500);
+      ctx.drawImage(valley,0,valley.naturalHeight*.23,valley.naturalWidth,valley.naturalHeight*.72,0,0,500,500);
+    }
+
+    function riverTile(ctx, x, y, space, index, size, dry) {
+      const wet = (dr, dc) => {
+        const other = neighbour(index,size,dr,dc);
+        return other >= 0 && terrain(space,other,dry) === 'water';
+      };
+      const left = wet(0,-1) ? 50 : 47, right = wet(0,1) ? 50 : 47;
+      const top = wet(-1,0) ? 50 : 47, bottom = wet(1,0) ? 50 : 47;
+      const paint = riverArt.gradient(ctx,0,0,350,500,['#35687a','#275568','#1c4058','#213c57']);
+      ctx.beginPath();
+      ctx.roundRect(x-left,y-top,left+right,top+bottom,4);
+      ctx.fillStyle = paint;
+      ctx.fill();
+      if (valley.complete && valley.naturalWidth) {
+        ctx.save();
+        ctx.clip();
+        ctx.globalAlpha = .49;
+        ctx.drawImage(paperWash,0,0);
+        ctx.restore();
+      }
+      ctx.strokeStyle = '#c3e0cc25';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x-47.5,y-47.5,95,95);
+      const shoreline = '#a3c1b269';
+      ctx.strokeStyle = shoreline;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      if (top === 47) { ctx.moveTo(x-41,y-43); ctx.quadraticCurveTo(x-2,y-47,x+41,y-43); }
+      if (bottom === 47) { ctx.moveTo(x-41,y+42); ctx.quadraticCurveTo(x+6,y+47,x+41,y+43); }
+      if (left === 47) { ctx.moveTo(x-43,y-41); ctx.quadraticCurveTo(x-47,y+6,x-42,y+39); }
+      if (right === 47) { ctx.moveTo(x+42,y-41); ctx.quadraticCurveTo(x+46,y+6,x+42,y+39); }
+      ctx.stroke();
+      const ripples = riverArt.gradient(ctx,x-41,y-37,x+39,y+33,['#86dbcf02','#a8cfc66d','#62a6ad27']);
+      ctx.strokeStyle = ripples;
+      ctx.beginPath();
+      for (let i=0; i<4; i++) {
+        const shift = (index*19+i*23)%26, offset = i*17-29+(index*11)%7;
+        ctx.moveTo(x-39+shift,y+offset);
+        ctx.bezierCurveTo(x-9,y+offset-6,x+11,y+offset+6,x+39-shift*.67,y+offset-3);
+      }
+      ctx.stroke();
+    }
+
+    function drawTile(ctx, role, space, index, size) {
+      const [x, y] = center(displayIndex(role, index, size), size);
+      const tile = maps[space].tiles[index];
+      const dry = role === 'boat' && space === 'stamp' && state.dryPrint !== null;
+      const kind = role === 'child' ? woodTerrain(space, index) : terrain(space, index, dry);
+      if (kind === 'print') {
+        drawStamp(ctx, role, x, y, tile);
+        return;
+      }
+
+      const onWood = role === 'child';
+      const depth = onWood && space === 'stamp' ? state.positions.child.depth : 0;
+      const wash = depth ? stampStyle(depth) : null;
+      if (!onWood && kind === 'water') riverTile(ctx,x,y,space,index,size,dry);
+      else {
+        const colors = wash ? (kind === 'land' ? wash.ground : wash.field) : (onWood ? woodTones : paperTones)[kind];
+        roundedRect(ctx, x - 48, y - 48, 96, 96, 4, riverArt.gradient(ctx,x-42,y-45,x+9,y+45,colors));
+        if (wash) drawPrintGrain(ctx,x,y,index,depth,wash);
+      }
+      const mark = space === 'outer' ? (chapter.trail?.[tile] !== undefined ? tile : '')
+        : Object.keys(chapter.trail ?? {}).find(key => chapter.trail[key] === index);
+      if (kind === 'gap') {
+        ctx.strokeStyle = '#e9bb80';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 6]);
+        ctx.strokeRect(x - 30, y - 30, 60, 60);
+        ctx.setLineDash([]);
+        drawTrailMark(ctx, x, y, mark);
+        return;
+      }
+      if (kind === 'rock') {
+        if (!onWood) drawBank(ctx, x, y, index);
+        return;
+      }
+      if (tile === '=') {
+        for (const side of [-1, 1]) roundedRect(ctx, x + side * 34 - 4, y - 24, 8, 48, 3, '#ecba80');
+        if (kind === 'gate') for (const offset of [-14, 0, 14]) roundedRect(ctx, x - 32, y + offset - 3, 64, 6, 2, '#df9b6f');
+        return;
+      }
+
+      if (!onWood && kind === 'land') {
+        ctx.strokeStyle = '#987b588b';
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        for (const offset of [-29,-12,6,28]) {
+          const shift = (index*17+offset+46)%13;
+          ctx.moveTo(x-36+shift,y+offset+index%4);
+          ctx.bezierCurveTo(x-14,y+offset-6,x+16,y+offset+4,x+36-shift,y+offset-4);
+        }
+        ctx.stroke();
+      }
+      if (onWood) {
+        if (kind === 'land') drawGroove(ctx, space, index, size, x, y, wash);
+        ctx.strokeStyle = wash ? wash.edge+'66' : kind === 'water' ? '#edb67d7a' : '#bfaa865c';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x - 45, y + 44);
+        ctx.lineTo(x - 45, y - 44);
+        ctx.lineTo(x + 45, y - 44);
+        ctx.stroke();
+      } else if (kind === 'land') {
+        ctx.strokeStyle = '#ab8d668f';
+        ctx.lineWidth = 1.7;
+        for (const [dx, dy] of [[-15, -21], [16, -1], [-9, 15]]) {
+          ctx.beginPath();
+          ctx.moveTo(x + dx + index % 5, y + dy);
+          ctx.lineTo(x + dx + 3, y + dy + 9);
+          ctx.stroke();
+        }
+      }
+
+      if (onWood && tile === '+') {
+        ctx.strokeStyle = '#ffe2a3';
+        ctx.lineWidth = 2.6;
+        if (kind === 'water') {
+          ctx.setLineDash([7, 5]);
+          ctx.strokeRect(x - 37, y - 37, 74, 74);
+          ctx.setLineDash([]);
+        }
+        ctx.beginPath();
+        const marks = kind === 'water' ? [0] : [-10, 0, 10];
+        for (const offset of marks) {
+          ctx.moveTo(x - 10 + offset, y + 10);
+          ctx.lineTo(x + 10 + offset, y - 10);
+        }
+        ctx.stroke();
+        if (space === 'stamp' && kind === 'water') drawArrow(ctx, x, y + 30, -1, 0, 5);
+      }
+      if (!onWood && tile === 'T') {
+        roundedRect(ctx, x + 16, y - 36, 23, 19, 3, '#efc08c');
+        roundedRect(ctx, x + 21, y - 31, 13, 9, 2, '#9c5e46');
+      }
+      if (mark) drawTrailMark(ctx, x + 26, y + 27, mark);
+      if (onWood && tile === 'L') {
+        ctx.strokeStyle = '#f3bd83';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x + 24, y - 20, 8, 0, Math.PI * 2);
+        ctx.moveTo(x + 24, y - 12);
+        ctx.lineTo(x + 24, y + 2);
+        ctx.stroke();
+      }
+      if (onWood && space === 'outer' && chapter.registration?.edge.includes(index)) {
+        roundedRect(ctx, x - 7, y - 7, 14, 14, 7, '#eaba73');
+      }
+    }
+
+    function drawTrailMark(ctx, x, y, mark) {
+      roundedRect(ctx, x - 12, y - 12, 24, 24, 12, '#834b36');
+      ctx.save();
+      ctx.fillStyle = '#ffe1a5';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = 'bold 16px Georgia, serif';
+      ctx.fillText(mark === 'u' ? 'Ⅰ' : 'Ⅱ', x, y + 1);
+      ctx.restore();
+    }
+
+    function inkTrail(ctx, path, point, width) {
+      if (path.length < 2) return;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#ffda8a';
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(...point(path[0]));
+      for (const tile of path.slice(1)) ctx.lineTo(...point(tile));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGroove(ctx, space, index, size, x, y, wash) {
+      const links = Object.values(directions).filter(([dr, dc]) => {
+        const other = neighbour(index, size, dr, -dc);
+        return other >= 0 && woodTerrain(space, other) === 'land' && !isReliefSpan(space, index, other);
+      });
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - 1, y);
+      ctx.lineTo(x + 1, y);
+      for (const [dr, dc] of links) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + dc * 49, y + dr * 49);
+      }
+      const quarry = riverArt.gradient(ctx,x-25,y-55,x+25,y+51,wash?.path ?? ['#ad9270','#786858','#9a7c60']);
+      const reflected = space === 'outer' && litLanding()?.step === index && !(chapter.press && state.lightSteps.includes(index));
+      const inlay = reflected ? [[49,'#ffcc6d32'],[38,'#f1b85970'],[32,'#514533b3'],[27,'#dfb35f89']]
+        : [[44,'#251c26a6'],[38,wash?.edge ?? '#d3a77b'],[33,wash?.ink ?? '#352d30'],[28,quarry]];
+      for (const [width, color] of inlay) {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      for (const [dr, dc] of links) {
+        for (const offset of [18, 30, 42]) {
+          const px = x + dc * offset;
+          const py = y + dr * offset;
+          ctx.moveTo(px - dr * 10, py + dc * 10);
+          ctx.lineTo(px + dr * 10 + 1, py - dc * 10);
+        }
+      }
+      ctx.lineWidth = 1.85;
+      ctx.strokeStyle = reflected ? '#fff1b6' : wash ? wash.ink+'70' : '#e0c9a78a';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function woodTerrain(space, index) {
+      if (space === 'outer' && litFooting(index)) return 'land';
+      const kind = terrain(space, index, false, state.positions.child.depth ?? 1);
+      const marker = maps[space].tiles[index];
+      if (kind === 'land' && space === 'outer' && chapter.trail?.[marker] !== undefined && trailReveal < (marker === 'u' ? .24 : .67)) return 'gap';
+      return kind;
+    }
+
+    function paintLanterns(ctx, role, actor, size, now) {
+      for (const [i,light] of (chapter.lanterns ?? []).entries()) {
+        const onWood = role === 'child';
+        if (actor.space !== (onWood ? 'outer' : light.space)) continue;
+        const [x,y] = center(displayIndex(role,onWood ? light.step : light.berth,size),size);
+        const lit = litLanding() === light;
+        const set = chapter.press && state.lightSteps.includes(light.step);
+        if (lit && lampRipple?.light === light) {
+          const t = age(lampRipple,now,650);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,225,159,'+(.85*(1-t))+')';
+          ctx.lineWidth=2;
+          ctx.beginPath();
+          ctx.ellipse(x,y+9,10+t*38,4+t*12,-.15,0,2*Math.PI);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if (onWood && (lit || set)) {
+          ctx.save();
+          ctx.translate(x,y);
+          ctx.rotate(-.32);
+          const wash = riverArt.gradient(ctx,-31,22,32,-26,['#e39b4e08','#ffd89091','#fff3c64a','#ecab6812']);
+          for (let k=-3;k<=3;k++) roundedRect(ctx,-30+Math.abs(k)*3,k*8,60-Math.abs(k)*6,3.5,1.6,wash);
+          ctx.restore();
+        }
+        // Keep the centre free for the ferry, umbrella and movement markers.
+        riverArt.ferryLamp(ctx,x+(onWood ? -27 : 27),y-23,.83,lit || set,i+1);
+        if (lit && !onWood) {
+          ctx.save();
+          for (let k=0;k<5;k++) {
+            ctx.fillStyle = 'rgba(255,213,141,'+(.64-k*.1)+')';
+            ctx.fillRect(x+18+k%2*2,y+3+k*5,18-k*2,1.8);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawOptions(ctx, role, actor, size) {
+      for (const [dr, dc] of Object.values(directions)) {
+        const intent = moveIntent(role, dr, dc);
+        if (intent.kind === 'exit' || (intent.kind === 'blocked' && !intent.recover)) continue;
+        const [x, y] = center(displayIndex(role, intent.index, size), size);
+        if (intent.kind === 'move') {
+          riverArt.glow(ctx,x,y,18,'#ffe3a9bd','#fdd09126');
+          fillShape(ctx,'#ffebbe',[[x,y-7],[x+6,y],[x,y+7],[x-6,y]]);
+          continue;
+        }
+        ctx.strokeStyle = intent.recover ? '#ba542f' : '#ffdf9b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (const [dx,dy] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+          ctx.moveTo(x+dx*40,y+dy*25);
+          ctx.lineTo(x+dx*40,y+dy*40);
+          ctx.lineTo(x+dx*25,y+dy*40);
+        }
+        ctx.stroke();
+      }
+      if (interaction(role)) {
+        const [x, y] = center(displayIndex(role, actor.index, size), size);
+        ctx.strokeStyle = '#ffdf9b';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 5]);
+        ctx.strokeRect(x - 43, y - 43, 86, 86);
+        ctx.setLineDash([]);
+      }
+    }
+
+    const boardGrain = document.createElement('canvas');
+    boardGrain.width = boardGrain.height = 500;
+    riverArt.grain(boardGrain.getContext('2d'), 500, 500, 5900, 18371);
+    const terrainLayers = Object.fromEntries(roles.map(role => {
+      const canvas = document.createElement('canvas');
+      canvas.width = boards[role].canvas.width;
+      canvas.height = boards[role].canvas.height;
+      return [role, { ctx: canvas.getContext('2d'), key: '' }];
+    }));
+    const stepTime = 148;
+    const zoomTime = 320;
+    const echoTime = 460;
+    const linkTime = 360;
+
+    function viewedPoint(role, actor) {
+      const size = maps[actor.space].size;
+      return center(displayIndex(role,actor.index,size),size);
+    }
+
+    function age(effect, now, duration) {
+      return Math.min(1,Math.max(0,(now-effect.start)/duration));
+    }
+
+    function movingPoint(role, actor, now) {
+      const move = motion[role];
+      if (!move) return viewedPoint(role,actor);
+      const t = 1-(1-age(move,now,stepTime))**2;
+      return move.from.map((value,i) => value+(move.to[i]-value)*t);
+    }
+
+    function animateMove(role, from, to) {
+      if (reducedMotion.matches) return;
+      const now = performance.now();
+      stampZoom[role] = undefined;
+      if (from.space === to.space && (from.depth ?? 1) === to.depth) {
+        motion[role] = { start: now, from: movingPoint(role,from,now), fromIndex: from.index, to: viewedPoint(role,to) };
+      } else {
+        motion[role] = undefined;
+        if (role === 'boat' || !reliefMode) {
+          drawBoard(role,now);
+          const board = boards[role].canvas;
+          const snapshot = document.createElement('canvas');
+          snapshot.width=board.width;
+          snapshot.height=board.height;
+          snapshot.getContext('2d').drawImage(board,0,0);
+          const entering = to.space === 'stamp' && (from.space === 'outer' || to.depth > from.depth);
+          const parent = entering ? from.space : to.space;
+          const tile = parent === 'outer' ? portals[role].tile : 'R';
+          const index = maps[parent].tiles.indexOf(tile);
+          stampZoom[role] = { start:now, snapshot, entering, anchor:viewedPoint(role,{space:parent,index}) };
+        }
+      }
+      scheduleActionPaint();
+    }
+
+    function scheduleActionPaint() {
+      if (!actionFrame) actionFrame = requestAnimationFrame(paintActions);
+    }
+
+    function paintActions(now) {
+      actionFrame = 0;
+      const hadEcho = Boolean(cutEcho);
+      const hadLink = Boolean(paperLink);
+      const hadLamp = Boolean(lampRipple);
+      if (lampRipple && age(lampRipple,now,650) === 1) lampRipple = undefined;
+      if (cutEcho && age(cutEcho,now,echoTime) === 1) cutEcho = undefined;
+      if (paperLink && age(paperLink,now,linkTime) === 1) paperLink = undefined;
+      for (const role of roles) {
+        const moving = motion[role], zooming = stampZoom[role];
+        if (moving && age(moving,now,stepTime) === 1) motion[role] = undefined;
+        if (zooming && age(zooming,now,zoomTime) === 1) stampZoom[role] = undefined;
+        if (moving || zooming || hadEcho || hadLamp || (role === 'boat' && hadLink)) {
+          if (role === 'child' && reliefMode) relief.draw();
+          else drawBoard(role,now);
+        }
+      }
+      if (cutEcho || paperLink || lampRipple || roles.some(role => motion[role] || stampZoom[role])) scheduleActionPaint();
+    }
+
+    function clearActionPaint() {
+      cancelAnimationFrame(actionFrame);
+      actionFrame = 0;
+      cutEcho = undefined;
+      paperLink = undefined;
+      lampRipple = undefined;
+      preview = undefined;
+      for (const role of roles) {
+        motion[role] = undefined;
+        stampZoom[role] = undefined;
+      }
+    }
+
+    function paintTerrain(role, actor, size, tiles) {
+      const { ctx } = terrainLayers[role];
+      const scale = ctx.canvas.width/(size*cell);
+      ctx.setTransform(scale,0,0,scale,0,0);
+      const onWood = role === 'child';
+      const imprint = onWood && actor.space === 'stamp' ? stampStyle(actor.depth) : null;
+      ctx.fillStyle = imprint?.ink ?? (onWood ? '#514043' : '#c7b694');
+      ctx.fillRect(0,0,size*cell,size*cell);
+      if (onWood && !imprint && woodGrain.complete && woodGrain.naturalWidth) {
+        ctx.globalAlpha = .78;
+        ctx.drawImage(woodGrain,0,0,size*cell,size*cell);
+        ctx.globalAlpha = 1;
+      }
+      const stamps = [];
+      for (let i=0;i<tiles.length;i++) {
+        if ('ACR'.includes(tiles[i])) stamps.push(i);
+        else drawTile(ctx,role,actor.space,i,size);
+      }
+      ctx.globalAlpha = onWood ? .9 : .78;
+      ctx.drawImage(boardGrain,0,0,size*cell,size*cell);
+      ctx.globalAlpha = 1;
+      for (const i of stamps) drawTile(ctx,role,actor.space,i,size);
+      if (imprint) drawDepthSeal(ctx, actor.depth, size, imprint);
+    }
+
+    function drawDepthSeal(ctx, depth, size, imprint) {
+      const mid = size*cell/2;
+      const blue = depth%2 === 0;
+      ctx.save();
+      ctx.strokeStyle = imprint.edge+'90';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(6,6,size*cell-12,size*cell-12);
+      ctx.translate(mid,50);
+      if (blue) {
+        ctx.rotate(Math.PI/4);
+        roundedRect(ctx,-30,-30,60,60,3,imprint.ink);
+        ctx.strokeRect(-26,-26,52,52);
+        ctx.rotate(-Math.PI/4);
+      } else {
+        roundedRect(ctx,-34,-32,68,64,5,imprint.ink);
+        ctx.strokeRect(-30,-28,60,56);
+      }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = imprint.edge;
+      ctx.font = '700 27px "Songti SC", SimSun, serif';
+      ctx.fillText(blue ? '青' : '朱',0,-9);
+      ctx.font = '700 15px system-ui';
+      ctx.fillText(String(depth).padStart(2,'0'),0,16,39);
+      ctx.restore();
+    }
+
+    function drawZoom(ctx, zoom, now, extent) {
+      const t = age(zoom,now,zoomTime);
+      if (t === 1) return;
+      const { snapshot, anchor, entering } = zoom;
+      const ease = t*t*(3-2*t);
+      ctx.save();
+      if (entering) {
+        const crop = 1-.8*ease;
+        const window = snapshot.width*crop;
+        const scale = snapshot.width/extent;
+        const pos = anchor.map(value => Math.max(0,Math.min(snapshot.width-window,value*scale-window/2)));
+        ctx.globalAlpha = 1-Math.max(0,(t-.23)/.77);
+        ctx.drawImage(snapshot,...pos,window,window,0,0,extent,extent);
+      } else {
+        const width = extent*(1-.84*ease);
+        const pos = anchor.map(value => extent*(1-ease)/2+value*ease-width/2);
+        ctx.globalAlpha = 1-t*t;
+        ctx.drawImage(snapshot,...pos,width,width);
+      }
+      ctx.restore();
+    }
+
+    function drawRoutePreview(ctx, role, actor) {
+      const plan = itinerary ?? preview;
+      if (finished() || plan?.role !== role || !plan.steps?.length) return;
+      const points = [viewedPoint(role,actor),...plan.steps.map(({ index }) => viewedPoint(role,{space:actor.space,index}))];
+      ctx.save();
+      const color = role === 'boat' ? '#b3f5eb' : '#ffe2a2';
+      ctx.setLineDash([3,7]);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      riverArt.mark(ctx,...points.at(-1),9,color,false);
+      ctx.restore();
+    }
+
+    function linkedCell(role, space, index) {
+      const actor = state.positions[role];
+      if (actor.space === space) return [...viewedPoint(role,{space,index}),cell];
+      if (space !== 'stamp' || actor.space !== 'outer') return null;
+      const portal = maps.outer.tiles.indexOf(portals[role].tile);
+      if (portal < 0) return null;
+      const [x,y] = viewedPoint(role,{space:'outer',index:portal});
+      const size = maps.stamp.size, pitch = 68/size;
+      const display = displayIndex(role,index,size);
+      return [x-34+(display%size+.5)*pitch,y-34+(Math.floor(display/size)+.5)*pitch,pitch];
+    }
+
+    function drawCutLink(ctx,role,now) {
+      const mark = cutEcho ?? preview?.cut;
+      if (!mark) return;
+      const target = linkedCell(role,mark.space,mark.index);
+      if (!target) return;
+      const [x,y,size] = target;
+      const frozen = role === 'boat' && mark.space === 'stamp' && state.dryPrint !== null;
+      if (frozen && cutEcho) return;
+      const t = cutEcho ? age(cutEcho,now,echoTime) : 0;
+      const edge = size*.44;
+      const tint = mark.blocked ? '#ff9973' : role === 'boat' ? '#9cebe0' : '#ffd99a';
+      ctx.save();
+      ctx.strokeStyle = tint;
+      ctx.lineWidth = Math.max(1,size*.025);
+      if (frozen) ctx.setLineDash([2,3]);
+      if (cutEcho && role === 'boat') {
+        // Leave the changed tile below the retreating wash so the cut reads on both boards.
+        const height = edge*2*(1-t)**1.6;
+        const water = riverArt.gradient(ctx,x-edge,y-edge,x+edge,y+edge,['#2a566d','#588e98','#244062']);
+        ctx.globalAlpha = 1-t*t;
+        roundedRect(ctx,x-edge,y+edge-height,edge*2,height,Math.min(4,height/2),water);
+        if (height>1) {
+          ctx.beginPath();
+          ctx.moveTo(x-edge,y+edge-height);
+          ctx.quadraticCurveTo(x,y+edge-height+size*.075,x+edge,y+edge-height);
+          ctx.stroke();
+        }
+      } else if (cutEcho) {
+        ctx.globalAlpha = 1-t;
+        riverArt.glow(ctx,x,y,edge*1.4,'#ffd48f9f','#ffcc794e');
+        ctx.fillStyle = '#ffe5b2';
+        for (let i=0;i<9;i++) {
+          const radius = (i%3+2)*size*(.034+t*.075);
+          ctx.fillRect(x+Math.cos(i*2.4)*radius,y+Math.sin(i*2.4)*radius,Math.max(1,size*.036),Math.max(1,size*.022));
+        }
+      } else {
+        if (!frozen) riverArt.glow(ctx,x,y,edge*1.25,mark.blocked?'#dc694b36':'#f0c78627','#e7ba6416');
+        ctx.strokeRect(x-edge,y-edge,edge*2,edge*2);
+      }
+      ctx.restore();
+    }
+
+    function drawTrailTransfer(ctx,role,actor) {
+      if (trailReveal >= 1 || !state.trailPrint?.length || actor.space !== 'outer') return;
+      if (role === 'boat') {
+        const path = state.trailPrint;
+        const step = trailReveal*(path.length-1);
+        const current = Math.floor(step);
+        const from = linkedCell(role,'stamp',path[current]);
+        const to = linkedCell(role,'stamp',path[Math.min(current+1,path.length-1)]);
+        if (from && to) riverArt.glow(ctx,from[0]+(to[0]-from[0])*(step-current),from[1]+(to[1]-from[1])*(step-current),19,'#ffe6a9dc','#ffc47059');
+        return;
+      }
+      for (const [symbol,stampIndex] of Object.entries(chapter.trail)) {
+        if (!state.trailPrint.includes(stampIndex)) continue;
+        const when = symbol === 'u' ? .24 : .67;
+        const pulse = Math.max(0,1-Math.abs(trailReveal-when)*5);
+        if (!pulse) continue;
+        const [x,y] = viewedPoint(role,{space:'outer',index:maps.outer.tiles.indexOf(symbol)});
+        ctx.save();
+        ctx.globalAlpha=pulse;
+        riverArt.glow(ctx,x,y,65,'#ffe6a98f','#ffc47038');
+        ctx.restore();
+      }
+    }
+
+    function drawMatchPreview(ctx,role) {
+      const symbol = preview?.match;
+      if (!symbol) return;
+      const index = role === 'boat' ? chapter.trail[symbol] : maps.outer.tiles.indexOf(symbol);
+      const point = linkedCell(role,role === 'boat' ? 'stamp' : 'outer',index);
+      if (!point) return;
+      const [x,y,size] = point;
+      const radius = size > 20 ? 17 : 5;
+      const markX = x+(size>20 ? 26 : 0), markY = y+(size>20 ? 27 : 0);
+      riverArt.glow(ctx,markX,markY,radius*2.1,'#ffcf7522','#ffcf7525');
+      ctx.beginPath();
+      ctx.arc(markX,markY,radius,0,Math.PI*2);
+      ctx.lineWidth = size>20 ? 2.1 : 1;
+      ctx.strokeStyle='#ffe3a7';
+      ctx.stroke();
+    }
+
+    function drawBoard(role, now = performance.now()) {
+      const ctx = boards[role];
+      const actor = state.positions[role];
+      const { size, tiles } = maps[actor.space];
+      const scale = ctx.canvas.width / (size * cell);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const layer = terrainLayers[role];
+      const key = JSON.stringify([chapterIndex,actor.space,actor.depth,state.cuts,state.fold,state.dryPrint,state.trailPrint,state.gate,state.registered,
+        paperCrossingOpen(),litLanding()?.step,state.lightSteps,trailReveal < .24,trailReveal < .67]);
+      if (key !== layer.key) {
+        paintTerrain(role,actor,size,tiles);
+        layer.key = key;
+      }
+      ctx.drawImage(layer.ctx.canvas,0,0,size*cell,size*cell);
+      if (state.fold && role === 'child') {
+        for (const index of foldedCells(actor.space, actor.depth)) {
+          const [x,y] = center(displayIndex(role,index,size),size);
+          ctx.strokeStyle = '#ffe1a39e';
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(x-40,y-40,80,80);
+        }
+      }
+      if (state.fold && role === 'boat' && actor.space === 'outer' && !state.fold.outer.length) {
+        const [x,y] = center(chapter.fold.channel,size);
+        roundedRect(ctx,x-31,y-14,62,28,4,'#243039e8');
+        ctx.fillStyle = '#ffe3a6';
+        ctx.font = '17px system-ui,sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('待套印',x,y+6);
+      }
+      if (role === 'boat' && actor.space === 'outer' && chapter.registration) drawPaperCrossing(ctx,size,now);
+      if (role === 'boat' && actor.space === 'stamp' && chapter.waterSpan) drawStampWater(ctx,size,now);
+      if(role==='child'&&actor.space==='outer'&&state.heldImprint==='stone'){
+        const endpoints=chapter.finalSpan.edge.map(i=>center(displayIndex('child',i,size),size));
+        riverArt.seam(ctx,endpoints,1,'#f9d496',true,false);
+        for(const [x,y] of endpoints)riverArt.mark(ctx,x,y,8,'#ffe2a2',true);
+      }
+      if (role === 'boat' && actor.space === 'stamp' && chapter.trail) {
+        inkTrail(ctx, state.boatTrail, index => center(index, size), 4);
+      }
+      if (role === active && !finished()) drawOptions(ctx, role, actor, size);
+      drawRoutePreview(ctx,role,actor);
+      drawCutLink(ctx,role,now);
+      drawTrailTransfer(ctx,role,actor);
+      paintLanterns(ctx,role,actor,size,now);
+      drawMatchPreview(ctx,role);
+
+      if (actor.space === 'stamp') {
+        for (const edge of exitEdges(role, actor)) {
+          const [x, y] = center(displayIndex(role, edge.index, size), size);
+          const side = role === 'child' ? -edge.dc : edge.dc;
+          if (role === 'child') {
+            const rx = x+side*33, ry = y+edge.dr*33;
+            roundedRect(ctx,rx-14,ry-14,28,28,7,'#183f41');
+            drawArrow(ctx,rx,ry,edge.dr,side,8,'#cff7db');
+          } else drawArrow(ctx, x + side * 38, y + edge.dr * 38, edge.dr, side, 7);
+        }
+      } else {
+        const goal = center(displayIndex(role, goals[role], size), size);
+        if (role === 'boat') drawDock(...goal);
+        else drawSteps(ctx, ...goal);
+      }
+
+      const [x,y] = movingPoint(role,actor,now);
+      const movement = motion[role];
+      const amount = movement ? age(movement,now,stepTime) : 1;
+      if (role === 'child') {
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.min(1, reunion * 3);
+        drawChild(ctx,x,y-Math.sin(amount*Math.PI)*3.5);
+        ctx.restore();
+      } else {
+        if (movement) drawWake(ctx,x,y,movement,amount);
+        drawBoat(x, y);
+        if (reunion > 0) {
+          drawGrandmother(reunion, size);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, reunion * 3);
+          drawChild(ctx, ...center(goals.child, size));
+          ctx.restore();
+          if (chapter.press && reunion >= .6) drawFinalPrint();
+        }
+      }
+      if (stampZoom[role]) drawZoom(ctx,stampZoom[role],now,size*cell);
+    }
+
+    function drawPaperCrossing(ctx, size, now) {
+      const [x, upperY] = center(maps.outer.tiles.indexOf('B'), size);
+      const [, lowerY] = center(maps.outer.tiles.indexOf('C'), size);
+      const open = paperCrossingOpen();
+      if (open) {
+        const t = paperLink ? age(paperLink,now,linkTime) : 1;
+        const height = (lowerY-upperY-62)*(1-(1-t)**2);
+        if (height>0) {
+          const water = riverArt.gradient(ctx,x-11,upperY+31,x+12,lowerY-30,['#4d8e96','#acdfcc','#397982']);
+          roundedRect(ctx,x-11,upperY+31,22,height,Math.min(5,height/2),water);
+          if (t<1) riverArt.glow(ctx,x,upperY+31+height,25,'#c6ffe4bf','#85cfc83a');
+        }
+      }
+      for (const y of [upperY + 34, lowerY - 34]) {
+        roundedRect(ctx, x - 5, y - 5, 10, 10, 5, open ? '#b4dfce' : '#ebc17b');
+      }
+    }
+
+    function drawStampWater(ctx,size,now) {
+      const [top,bottom] = chapter.waterSpan.edge;
+      const [x,y1] = center(top,size);
+      const [,y2] = center(bottom,size);
+      const y = (y1+y2)/2;
+      const wet = waterSpanOpen() && terrain('stamp',bottom) === 'water';
+      ctx.save();
+      if (wet) {
+        const t = paperLink ? age(paperLink,now,linkTime) : 1;
+        const extent = 13+35*(1-(1-t)**2);
+        const stream = riverArt.gradient(ctx,x-20,y-25,x+18,y+25,['#4e9d9e','#b9e4d2','#377780']);
+        roundedRect(ctx,x-19,y-25,38,extent,5,stream);
+        riverArt.glow(ctx,x,y-25+extent,32,'#b9eed88c','#89ccc844');
+      } else {
+        roundedRect(ctx,x-48,y-6,96,12,3,'#d5bf9b');
+        roundedRect(ctx,x-46,y-2,92,4,2,'#233740');
+      }
+      for (const side of [-1,1]) riverArt.mark(ctx,x,y+side*31,8,'#b0ecdc',wet,true);
+      ctx.restore();
+    }
+
+    function drawWake(ctx,x,y,move,t) {
+      const angle = Math.atan2(move.to[1]-move.from[1],move.to[0]-move.from[0]);
+      ctx.save();
+      ctx.translate(x,y+12);
+      ctx.rotate(angle);
+      ctx.globalAlpha = (1-t)*.7;
+      ctx.strokeStyle = '#b3e1d7';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (const side of [-1,1]) {
+        ctx.moveTo(-14,side*4);
+        ctx.quadraticCurveTo(-26,side*12,-49,side*19);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawDock(x, y) {
+      const platform = riverArt.gradient(paper,x-23,y-30,x+24,y+28,['#f4d299','#aa876c','#534e4e']);
+      fillShape(paper,platform,[[x-32,y-25],[x+29,y-27],[x+33,y+18],[x+23,y+32],[x-30,y+32]]);
+      for (const [offset,depth] of [[-23,4],[-11,6],[2,8],[15,9]]) {
+        fillShape(paper,'#6e6259',[[x-28,y+offset],[x+27,y+offset-2],[x+28,y+offset+depth],[x-27,y+offset+depth+2]]);
+        paper.strokeStyle='#edcfa299';
+        paper.lineWidth=1.3;
+        paper.beginPath();
+        paper.moveTo(x-25,y+offset);
+        paper.lineTo(x+25,y+offset-2);
+        paper.stroke();
+      }
+      for (const dx of [-29,27]) {
+        roundedRect(paper,x+dx-3,y-28,6,45,2,'#8e623f');
+        roundedRect(paper,x+dx-5,y-32,10,6,2,'#ecd09b');
+      }
+      if (state.bridge) {
+        roundedRect(paper,x-13,y+19,27,13,2,'#e0ad70');
+        paper.fillStyle='#976c49';
+        for (const dx of [-8,-1,6]) paper.fillRect(x+dx,y+21,1.5,9);
+      }
+    }
+
+    function drawBoat(x, y) {
+      const ctx = paper;
+      riverArt.shadow(ctx,x,y+16,39,12);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = riverArt.gradient(ctx,x-44,y+22,x+46,y+27,['#a8e3d72b','#dcdbb4a3','#a8e3d728']);
+      ctx.beginPath();
+      ctx.moveTo(x-43,y+19); ctx.quadraticCurveTo(x-11,y+30,x+47,y+19);
+      ctx.moveTo(x-33,y+28); ctx.quadraticCurveTo(x+6,y+37,x+35,y+28);
+      ctx.stroke();
+      riverArt.glow(ctx,x+12,y+12,40,'#fdba6380','#f3bb6340');
+      fillShape(ctx,'#213537',[[x-26,y-12],[x+22,y-12],[x+24,y+12],[x-27,y+12]]);
+      fillShape(ctx,riverArt.gradient(ctx,x,y+4,x,y+23,['#ffd29b','#ad7250','#543c39']),[[x-35,y+2],[x-22,y+9],[x+23,y+8],[x+37,y],[x+27,y+17],[x+15,y+21],[x-24,y+21]]);
+      ctx.strokeStyle = '#efc28ca8';
+      ctx.beginPath(); ctx.moveTo(x-28,y+13); ctx.quadraticCurveTo(x,y+19,x+30,y+9); ctx.stroke();
+      for (const post of [-18,-4,18]) roundedRect(ctx,x+post,y-17,2.8,25,1,'#d0ab7c');
+      ctx.beginPath();
+      ctx.moveTo(x-28,y-11); ctx.quadraticCurveTo(x-7,y-44,x+25,y-13);
+      ctx.quadraticCurveTo(x+5,y-15,x-28,y-11); ctx.closePath();
+      ctx.fillStyle = riverArt.gradient(ctx,x,y-30,x,y-11,['#dec5a0','#947d63','#485753']);
+      ctx.fill();
+      ctx.strokeStyle = '#f7d4a391'; ctx.stroke();
+      ctx.strokeStyle = '#463a35a0';
+      ctx.beginPath();
+      for (const post of [-16,-6,4,14]) { ctx.moveTo(x+post,y-13);ctx.quadraticCurveTo(x+post-2,y-16,x+post+1,y-26+Math.abs(post)*.20); }
+      ctx.stroke();
+      riverArt.glow(ctx,x+12,y-3,32,'#ffe7a6c4','#ffbf6a42');
+      roundedRect(ctx,x+8,y-11,8,13,2,'#ffd085');
+      roundedRect(ctx,x+10,y-9,4,9,1,'#fff3c3');
+      ctx.fillStyle = '#f9c98485';
+      ctx.fillRect(x+8,y+24,13,1.6);
+      ctx.fillRect(x+10,y+31,7,1.4);
+    }
+
+    function drawSteps(ctx, x, y) {
+      riverArt.shadow(ctx,x,y+10,32,23);
+      for (let step=0; step<5; step++) {
+        const top=y-21+step*8, left=x-17-step*1.6, right=x+17+step*1.3;
+        fillShape(ctx,'#524742',[[left,top],[right,top-1],[right,top+10],[left,top+11]]);
+        const slab = riverArt.gradient(ctx,left,top,right,top+6,['#e6d0a5','#b59c78','#81695b']);
+        fillShape(ctx,slab,[[left,top],[right,top-1],[right+1,top+5],[left+2,top+7]]);
+      }
+    }
+
+    function drawChild(ctx, x, y) {
+      riverArt.child(ctx,x,y+24,1.19);
+    }
+
+    function drawGrandmother(progress, size) {
+      const [boatX, boatY] = center(goals.boat, size);
+      const [footX, footY] = center(goals.child, size);
+      const x = boatX + 9 + (footX - boatX + 3) * progress;
+      const y = boatY - 9 + (footY - boatY + 22) * progress;
+      roundedRect(paper, x - 6, y - 1, 13, 18, 4, '#58463b');
+      roundedRect(paper, x - 4, y - 8, 9, 10, 4, '#f3cf94');
+    }
+
+    function drawFinalPrint() {
+      paper.save();
+      paper.globalAlpha = Math.min(1, (reunion - .6) / .4);
+      roundedRect(paper, 317, 14, 166, 165, 8, '#a45140');
+      roundedRect(paper, 324, 21, 152, 151, 5, '#f2dbb5');
+      paper.lineCap = 'round';
+      paper.lineJoin = 'round';
+      for (const [color, x1, y1, x2, y2] of [['#2d5977', 400, 41, 451, 96], ['#a45140', 350, 96, 400, 145]]) {
+        paper.strokeStyle = color;
+        paper.lineWidth = 11;
+        paper.beginPath();
+        paper.moveTo(x1, y1);
+        paper.lineTo(400, 96);
+        paper.lineTo(x2, y2);
+        paper.stroke();
+      }
+      roundedRect(paper, 390, 86, 20, 20, 10, '#e4aa67');
+      paper.restore();
+    }
+
+    function render() {
+      renderScene();
+      const complete = finished();
+      const depth = state.positions.child.depth ?? 0;
+      depthPath.hidden = depth === 0;
+      if (depth) {
+        depthPath.dataset.pigment = depth % 2 ? 'red' : 'blue';
+        parentPrint.textContent = printName(depth-1);
+        currentPrint.textContent = printName(depth);
+      }
+      boardLayout.dataset.role = active;
+      boardLayout.dataset.finished = String(complete);
+      for (const indicator of goalsTrack) {
+        const goal = indicator.dataset.goal;
+        const done = goal === 'bridge' ? state.bridge : atGoal(goal);
+        indicator.dataset.done = String(done);
+        indicator.setAttribute('aria-label', `${indicator.textContent}，${done ? '已完成' : '待完成'}`);
+      }
+      for (const role of roles) {
+        const isActive = role === active && !complete;
+        const actor = state.positions[role];
+        roleButtons[role].setAttribute('aria-pressed', String(isActive));
+        roleButtons[role].disabled = complete;
+        boardFigures[role].dataset.active = String(role === active);
+        boards[role].canvas.parentElement.dataset.active = String(isActive);
+        status[role].dataset.open = String(atGoal(role));
+        status[role].textContent = actor.space === 'stamp' ? (role === 'child'
+          ? (state.fold && actor.depth===1 && state.fold.traced ? '拐角已接 · 从底边拓回大画'
+            : state.fold && actor.depth>1 && hasFoldInk(actor.depth) ? '短阶已成 · 青绿箭头拓回上一层'
+            : `双框通往第 ${actor.depth+1} 层 · 青绿箭头返回`)
+          : `第 ${actor.depth} 层 · 沿箭头返回`) : atGoal(role)
+          ? (role === 'child' ? '孩子已到岸边' : (state.bridge ? '踏板已放下' : '渡船已靠岸'))
+          : `${chapter.places[role]}${isActive ? ' · 正在操控' : ''}`;
+        drawBoard(role);
+      }
+
+      const left = chapter.allowance - state.cuts.outer.length - state.cuts.stamp.length;
+      remaining.textContent = `还可刻 ${left} 刀`;
+      paperNote.textContent = chapter.press ? (state.dryPrint === null ? '试印 · 随木版变化' : '已压印 · 航道已定')
+        : (state.positions.boat.space === 'stamp' ? '江湾里的印本' : '木板的左右镜像');
+      if (litLanding()) paperNote.textContent = chapter.press ? '船灯已照进外层' : '船灯已照亮木版';
+      undo.disabled = history.length === 0;
+      next.hidden = !finished();
+      const retryTrail = chapter.trail && state.trailPrint !== null && !trailComplete(state.trailPrint);
+      const retryCut = offerRecovery && state.cuts.stamp.length > 0 && (state.dryPrint === null || state.dryPrint.length > 0);
+      recover.hidden = !retryTrail && !retryCut;
+      recover.textContent = retryTrail ? '回到航道岔口' : '退回下刀前';
+      reliefSurface.dataset.active = String(active === 'child' && !finished());
+      if (reliefMode) relief.draw();
+      updateRegistrationDisplay();
+      flatHint.refresh();
+    }
+
+    function updateRegistrationDisplay() {
+      if(!state)return;
+      const command=!finished()&&interaction(active);
+      interact.hidden=!command;
+      if(command)interact.textContent=command.label;
+      if (chapter.finalSpan && trailComplete(state.trailPrint) && state.positions.child.space === 'outer' && !atGoal('child')) {
+        const text = state.heldImprint==='stone'?'灯阶已留在纸上':reliefAligned && reliefMode ? '渡口石阶已接通' : '新石阶已拓出 · 渡口仍有断阶';
+        if (status.child.textContent !== text) status.child.textContent = text;
+      }
+      if (!chapter.registration) return;
+      const boatInStamp = state.positions.boat.space === 'stamp';
+      const folded = state.fold?.outer;
+      const text = folded?.length ? (folded.includes(chapter.fold.channel) ? '贴江印盖住了水口' : '绕岸印为渡船留了水口')
+        : chapter.fold && atWaitingBerth() ? '外婆在泊位等候 · 水口待套印'
+        : state.heldImprint==='water'?'水影已留在纸上 · 可通行一次':boatInStamp && state.registered ? (waterSpanOpen() ? '青色水口已接通' : '印本内的青色水口断着')
+        : state.registered ? '朱框已打开 · 航道已盖印' : paperCrossingOpen()
+        ? '试印已通水' : '试印断航';
+      if (paperNote.textContent !== text) paperNote.textContent = text;
+      if (state.positions.child.space !== 'outer' || atGoal('child')) return;
+      const footText = !reliefMode ? (state.registered ? '纸面朱框已打开' : '断阶需要立体视角')
+        : reliefAligned ? '金色印记已对齐 · 石阶可走' : reliefView === 'water' ? '青色印记已对齐 · 印内水口通水' : '立体断阶 · 印记未对齐';
+      if (status.child.textContent !== footText) status.child.textContent = footText;
+    }
+
+    function composeImpression(source, title, cuts, regional) {
+      const ctx = photoContext;
+      const { width, height } = photo;
+      const paper = regional ? '#f4ddb4' : '#efd3a1';
+      const inset = regional ? 26 : 18;
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(source, inset, inset, width - inset*2, height - inset*2);
+      const shade = ctx.createLinearGradient(0, height - 255, 0, height - inset);
+      shade.addColorStop(0, '#1f262000');
+      shade.addColorStop(1, regional ? '#0e2437f7' : '#101c1bee');
+      ctx.fillStyle = shade;
+      ctx.fillRect(inset, height - 255, width - inset*2, 255-inset);
+      ctx.strokeStyle = '#f1ce8eb0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(34, 34, width - 68, height - 68);
+
+      ctx.fillStyle = '#ffe5b5';
+      ctx.font = 'bold 56px "Songti SC", SimSun, serif';
+      ctx.fillText(regional ? '东溪赶场图' : title, 66, height - 113);
+      ctx.fillStyle = '#f1c88f';
+      ctx.font = '25px system-ui, "Microsoft YaHei", sans-serif';
+      ctx.fillText(regional ? '綦江东溪 · 太平渡口' : '重庆綦江 · 东溪古镇意象', 69, height - 64);
+
+      const space = maps.stamp ? 'stamp' : 'outer';
+      const size = maps[space].size;
+      const markSize = regional ? 146 : 113;
+      const x = width - markSize - 50;
+      const y = height - markSize - (regional ? 72 : 55);
+      roundedRect(ctx, x, y, markSize, markSize+4, 5, regional ? '#923933' : '#9e4233');
+      ctx.strokeStyle = '#edb88a';
+      ctx.strokeRect(x + 6, y + 6, markSize-12, markSize-8);
+      const step = (markSize - 26) / size;
+      for (let i = 0; i < size * size; i++) {
+        const bx = x + 13 + (i % size) * step;
+        const by = y + 12 + Math.floor(i / size) * step;
+        ctx.fillStyle = (cuts.fold ?? cuts[space]).includes(i) ? '#ffe1a4' : '#c978566c';
+        ctx.fillRect(bx, by, step - 2, step - 2);
+      }
+      if (cuts.trail) inkTrail(ctx, cuts.trail, i => [x + 12 + (i % size + .5) * step, y + 11 + (Math.floor(i / size) + .5) * step], regional ? 5 : 3.5);
+      if (cuts.lights) {
+        for (const [i,light] of chapter.lanterns.entries()) {
+          if (!cuts.lights.includes(light.step)) continue;
+          const index = regional || maps.stamp ? light.berth : light.step;
+          riverArt.ferryLamp(ctx,x+13+(index%size+.5)*step,y+12+(Math.floor(index/size)+.5)*step,step/36,true,i+1);
+        }
+        ctx.font = '22px "Songti SC", SimSun, serif';
+        ctx.fillStyle = '#ffe1ac';
+        ctx.fillText('借灯过江',x+5,y-15);
+      }
+      if (regional) {
+        ctx.font = '17px system-ui, "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = paper;
+        ctx.textAlign = 'center';
+        ctx.fillText('本局航迹', x + markSize/2, y + markSize + 25);
+        ctx.textAlign = 'start';
+      }
+    }
+
+    function renderScene() {
+      const reunited = reunion >= .52;
+      const title = reunited ? '东溪赶场图 · 伞下重逢' : sceneNames[sceneIndex];
+      const source = reunited ? sceneWoodcut : sceneDusk;
+      const impressed = state.impression !== null && source.complete && source.naturalWidth > 0;
+      const progress = impressed ? 100 : state.inkProgress;
+      scene.dataset.chapter = String(sceneIndex);
+      scene.dataset.reunited = String(reunited);
+      scene.dataset.impressed = String(impressed);
+      scene.dataset.inkProgress = String(progress);
+      scene.style.setProperty('--unprinted', `${100 - progress}%`);
+      sceneDusk.setAttribute('aria-hidden', String(impressed || progress === 0));
+      photo.setAttribute('aria-hidden', String(!impressed));
+      photo.setAttribute('aria-label', reunited ? '东溪赶场图，带有本局的刻痕和航迹' : '本关印画与玩家的刻痕');
+      printActions.hidden = !impressed;
+      viewPrint.hidden = !impressed;
+      replayEnding.hidden = !reunited;
+      sceneName.textContent = title;
+      scenePlace.textContent = impressed ? (reunited ? '石阶和本局航迹已入画' : '东溪古镇印画已拓出')
+        : progress ? `已显影 ${progress}%` : '待显影 · 解谜后逐段拓出';
+      const key = impressed ? JSON.stringify([chapterIndex, reunited, state.impression]) : '';
+      if (impressed && photoKey !== key) composeImpression(source, title, state.impression, reunited);
+      photoKey = key;
+    }
+
+    function stopReunion() {
+      cancelAnimationFrame(reunionFrame);
+      reunion = 0;
+    }
+
+    function stopTrailAnimation() {
+      cancelAnimationFrame(trailFrame);
+      trailReveal = 1;
+    }
+
+    function animateTrail() {
+      if (reducedMotion.matches) return;
+      stopTrailAnimation();
+      trailReveal = 0;
+      const started = performance.now();
+      drawBoard('child');
+      function paint(time) {
+        trailReveal = Math.min(1, Math.max(0, (time - started) / 610));
+        drawBoard('child');
+        drawBoard('boat');
+        if (reliefMode) relief.draw();
+        if (trailReveal < 1) trailFrame = requestAnimationFrame(paint);
+      }
+      trailFrame = requestAnimationFrame(paint);
+    }
+
+    function animateReunion() {
+      const endTime = reducedMotion.matches ? 0 : 740;
+      const started = performance.now();
+      function paint(time) {
+        reunion = endTime ? Math.min(1, Math.max(0, (time - started) / endTime)) : 1;
+        if (reunion >= .52 && scene.dataset.reunited !== 'true') renderScene();
+        drawBoard('child');
+        drawBoard('boat');
+        if (reunion < 1) reunionFrame = requestAnimationFrame(paint);
+        else openStory('ending');
+      }
+      reunionFrame = requestAnimationFrame(paint);
+    }
+
+    function openChapter(index) {
+      if (imprintDialog.open) imprintDialog.close();
+      imprintOffer = undefined;
+      flatHint.close();
+      orbitHint.close();
+      stopRoute();
+      clearActionPaint();
+      stopReunion();
+      stopTrailAnimation();
+      relief.stop();
+      reliefMode = false;
+      reliefAligned = false;
+      reliefView = null;
+      reliefRefine.hidden = true;
+      reliefRefine.open = false;
+      reliefKeys.hidden = true;
+      reliefSurface.hidden = true;
+      flatWood.hidden = false;
+      layerSwitch.hidden = index <= perspectiveIndex;
+      layerSwitch.disabled = false;
+      chapterIndex = index;
+      riverSound.theme(index);
+      const isPerspective = index === perspectiveIndex;
+      flatStage.hidden = isPerspective;
+      perspectiveStage.hidden = !isPerspective;
+      chapterPicker.value = String(index);
+      if (isPerspective) {
+        perspective.open();
+        return;
+      }
+      perspective.close();
+      sceneIndex = index > perspectiveIndex ? index - 1 : index;
+      chapter = chapters[sceneIndex];
+      const makeMap = rows => ({ tiles: rows.join(''), size: rows.length });
+      maps = { outer: makeMap(chapter.rows), stamp: chapter.stampRows && makeMap(chapter.stampRows) };
+      const edge = (marker, dr, dc) => ({ index: maps.stamp?.tiles.indexOf(marker), dr, dc });
+      portals = {
+        child: { tile: 'A', edges: [edge('s', 0, -1), edge('g', 1, 0)] },
+        boat: { tile: 'C', edges: [edge('B', -1, 0), edge('D', 0, 1)] }
+      };
+      recursiveEdges = [edge('e', 0, 1), edge('s', 0, -1)];
+      goals = { child: maps.outer.tiles.indexOf('g'), boat: maps.outer.tiles.indexOf('D') };
+      state = {
+        positions: {
+          child: { space: 'outer', index: maps.outer.tiles.indexOf('s') },
+          boat: { space: 'outer', index: maps.outer.tiles.indexOf('B') }
+        },
+        cuts: { outer: [], stamp: [] },
+        lightSteps: [],
+        boatTrail: [],
+        trailPrint: null,
+        dryPrint: null,
+        impression: null,
+        inkProgress: 0,
+        registered: false,
+        heldImprint: null,
+        gate: false,
+        bridge: false
+      };
+      if (chapter.fold) state.fold = { cutDepth: 0, stamps: {}, traced: false, outer: [] };
+      if (demoMode && chapter.sharedCut !== undefined) {
+        state.positions.child.index = neighbour(chapter.sharedCut, maps.outer.size, 1, 0);
+        state.positions.boat.index = goals.boat;
+        state.bridge = true;
+      }
+      if (demoMode && chapter.fold) {
+        state.positions.child = { space: 'stamp', index: neighbour(chapter.fold.seam, maps.stamp.size, 1, 0), depth: 2 };
+        state.positions.boat.index = chapter.fold.waitingBerth;
+        state.registered = true;
+      }
+      if (demoMode) updateInkProgress();
+      history = [];
+      offerRecovery = false;
+      active = 'child';
+      chapterCount.textContent = demoMode ? '演示片段' : `第 ${index + 1} / ${chapterTotal} 关`;
+      chapterTitle.textContent = chapter.name;
+      chapterIntro.textContent = chapter.intro;
+      next.textContent = demoMode ? '返回演示选关' : index === chapterTotal - 1 ? '从头再玩' : '下一关';
+      render();
+      say(demoMode ? (chapter.fold ? '小满已站在青墨层刀槽下方。刻出短阶，再从青绿箭头往回拓。'
+        : '渡船已经靠岸。刻亮出的虚线格，再沿新石阶和外婆会合。') : '');
+      if (index > perspectiveIndex) {
+        relief.resetCamera();
+        setLayer(!demoMode, false);
+      }
+    }
+
+    function focusChapter() {
+      const title = chapterIndex === perspectiveIndex ? perspectiveTitle : chapterTitle;
+      title.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+
+    function setLayer(raised, animate = true) {
+      stopRoute();
+      preview = undefined;
+      stampZoom.child = undefined;
+      reliefMode = raised;
+      reliefRefine.hidden = !raised;
+      reliefKeys.hidden = !raised;
+      if (!raised) { reliefAligned = false; reliefView = null; }
+      if (animate) riverSound.play('turn');
+      if(animate)drawBoard('child');
+      flatWood.hidden = true;
+      reliefSurface.hidden = false;
+      layerSwitch.textContent = raised ? '压成平面' : '揭回立体';
+      layerSwitch.setAttribute('aria-pressed', String(raised));
+      layerSwitch.disabled = true;
+      updateRegistrationDisplay();
+      drawBoard('boat');
+      flatHint.refresh();
+      relief.setForm(raised, animate, () => {
+        flatWood.hidden = raised;
+        reliefSurface.hidden = !raised;
+        layerSwitch.disabled = false;
+        if (animate) say(raised ? '立体木版已展开。' : '木版已压平，角色仍停在原来的位置。');
+      });
+    }
+
+    function reliefData() {
+      const actor = state.positions.child;
+      const { size, tiles } = maps[actor.space];
+      const cells = Array.from({ length: tiles.length }, (_, display) => {
+        const index = displayIndex('child', display, size);
+        const symbol = tiles[index];
+        const lamp = actor.space === 'outer' ? chapter.lanterns?.find(light => light.step === index) : null;
+        return { kind: woodTerrain(actor.space, index), symbol, traced: state.trailPrint?.includes(chapter.trail?.[symbol]),
+          lamp: lamp && { lit: litFooting(index), notches: chapter.lanterns.indexOf(lamp)+1 },
+          matching: actor.space === 'outer' && preview?.match === symbol };
+      });
+      const options = [];
+      if (!finished()) for (const [dr, dc] of Object.values(directions)) {
+        const intent = moveIntent('child', dr, dc);
+        if (intent.kind === 'exit' || (intent.kind === 'blocked' && !intent.recover)) continue;
+        options.push({ index: displayIndex('child', intent.index, size), type: intent.kind });
+      }
+      const span = actor.space === 'outer' ? (chapter.registration ?? (chapter.finalSpan && trailComplete(state.trailPrint) ? chapter.finalSpan : null)) : null;
+      const bridge = span ? { from:span.from, to:span.to, axis:span.axis,
+        tiles:span.edge.map(index => displayIndex('child',index,size)) } : null;
+      const wetView = actor.space === 'outer' && chapter.waterSpan ? chapter.waterSpan : null;
+      const move = motion.child;
+      const travel = move ? { from: displayIndex('child',move.fromIndex,size), t: 1-(1-age(move,performance.now(),stepTime))**2 } : null;
+      const trailFlash = trailReveal<1 && actor.space==='outer' ? trailReveal : 0;
+      const imprint = actor.depth ? {
+        style: stampStyle(actor.depth), next: stampStyle(actor.depth+1), label: printName(actor.depth),
+        exits: exitEdges('child',actor).map(({index,dr,dc})=>({index:displayIndex('child',index,size),dr,dc:-dc}))
+      } : null;
+      return { size, cells, options, bridge, wetView, travel, trailFlash, imprint, evening: Boolean(chapter.press),
+        position: displayIndex('child', actor.index, size) };
+    }
+
+    function planRoute(role, target) {
+      const actor = state.positions[role];
+      if (actor.index === target) return null;
+      const pending = [{ index: actor.index, steps: [] }];
+      const seen = new Set([actor.index]);
+      for (const { index, steps } of pending) {
+        for (const [dr,dc] of stepsAround) {
+          const intent = moveIntent(role,dr,dc,{...actor,index});
+          if (intent.kind !== 'move' || seen.has(intent.index)) continue;
+          const next = [...steps,{dr,dc,index:intent.index}];
+          if (intent.index === target) return next;
+          seen.add(intent.index);
+          pending.push({index:intent.index,steps:next});
+        }
+      }
+      return null;
+    }
+
+    function stopRoute() {
+      clearTimeout(routeTimer);
+      itinerary = undefined;
+    }
+
+    function followRoute(role, steps) {
+      itinerary = { role, steps };
+      const advance = () => {
+        const next = steps.shift();
+        if (!next || finished()) { stopRoute(); return; }
+        const intent = moveIntent(role,next.dr,next.dc);
+        if (intent.kind !== 'move' || intent.index !== next.index) {
+          stopRoute();
+          drawBoard(role);
+          return;
+        }
+        if (!steps.length) itinerary = undefined;
+        step(role,next.dr,next.dc);
+        if (itinerary) routeTimer = setTimeout(advance,reducedMotion.matches ? 28 : stepTime-18);
+      };
+      advance();
+    }
+
+    function actOnViewedCell(role, row, col) {
+      if (finished()) return;
+      stopRoute();
+      const linked = preview?.cut || preview?.match;
+      preview = undefined;
+      if (role !== active) {
+        select(role);
+        if (boardLayout.dataset.view === 'focus') return;
+      }
+      const actor = state.positions[role];
+      const { size } = maps[actor.space];
+      const display = displayIndex(role, actor.index, size);
+      const dr = row - Math.floor(display / size);
+      const dc = col - display % size;
+      if (Math.abs(dr) + Math.abs(dc) === 1) step(role, dr, dc);
+      else if (dr === 0 && dc === 0) interaction(role)?.action();
+      else {
+        const steps = planRoute(role,displayIndex(role,row*size+col,size));
+        if (steps) followRoute(role,steps);
+        else say('这格还走不到。');
+      }
+      drawBoard(role);
+      if (linked) redrawLinkedPreview(role);
+    }
+
+    function pointedCell(event, size) {
+      const box = event.currentTarget.getBoundingClientRect();
+      const row = Math.floor((event.clientY-box.top)/box.height*size);
+      const col = Math.floor((event.clientX-box.left)/box.width*size);
+      return row >= 0 && row < size && col >= 0 && col < size ? [row,col] : null;
+    }
+
+    function redrawLinkedPreview(role) {
+      if (role === 'child') drawBoard('boat');
+      else if (reliefMode) relief.draw();
+      else drawBoard('child');
+    }
+
+    function showBoardPreview(role, event, pressing = false) {
+      if ((event.pointerType === 'touch' && !pressing) || finished() || itinerary || (role === 'child' && reliefMode)) return;
+      if (boardLayout.dataset.view === 'focus' && role !== active) return;
+      const actor = state.positions[role];
+      const { size,tiles } = maps[actor.space];
+      const cell = pointedCell(event,size);
+      if (!cell) return;
+      const [row,col] = cell;
+      const dest = displayIndex(role,row*size+col,size);
+      if (preview?.role === role && preview.dest === dest) return;
+      const shown = displayIndex(role,actor.index,size);
+      const dr = row-Math.floor(shown/size), dc = col-shown%size;
+      const wasLinked = preview?.cut || preview?.match;
+      const adjacent = Math.abs(dr)+Math.abs(dc) === 1;
+      const cut = role === 'child' && adjacent && tiles[dest] === '+' && terrain(actor.space,dest,false,actor.depth) === 'water'
+        && (actor.space === 'outer' || dr === -1);
+      const match = chapter.trail && (role === 'boat' && actor.space === 'stamp' ? Object.keys(chapter.trail).find(symbol => chapter.trail[symbol] === dest)
+        : role === 'child' && actor.space === 'outer' && chapter.trail[tiles[dest]] !== undefined ? tiles[dest] : undefined);
+      preview = cut ? { role,dest,cut:{space:actor.space,index:dest,blocked:Boolean(cutBlock(actor.space,dest))} }
+        : { role,dest,match,steps:planRoute(role,dest) };
+      drawBoard(role);
+      if (wasLinked || cut || match) redrawLinkedPreview(role);
+    }
+
+    function pickRole(role) {
+      stopRoute();
+      preview=undefined;
+      select(role);
+    }
+
+    boardView.addEventListener('click',() => {
+      const focus = boardLayout.dataset.view !== 'focus';
+      preview=undefined;
+      boardLayout.dataset.view = focus ? 'focus' : 'split';
+      boardView.setAttribute('aria-pressed',String(focus));
+      boardView.textContent = focus ? '并排双板' : '放大棋盘';
+      render();
+    });
+
+    function adjustCamera(direction) {
+      if (chapterIndex===perspectiveIndex) return direction!=='reset' && perspective.nudge(...cameraSteps[direction]);
+      if (!reliefMode || layerSwitch.disabled) return false;
+      if (direction==='reset') { relief.resetCamera(); return true; }
+      return relief.nudge(...cameraSteps[direction]);
+    }
+
+    for (const tool of document.querySelectorAll('[data-camera]')) {
+      tool.addEventListener('click',() => adjustCamera(tool.dataset.camera));
+    }
+
+    for (const role of roles) {
+      roleButtons[role].addEventListener('click',() => pickRole(role));
+      boardFigures[role].querySelector('.preview-select').addEventListener('click',event => {
+        pickRole(role);
+        if (event.detail===0) roleButtons[role].focus({ preventScroll: true });
+      });
+      const canvas = boards[role].canvas;
+      canvas.addEventListener('click', event => {
+        const actor = state.positions[role];
+        const { size } = maps[actor.space];
+        const cell = pointedCell(event,size);
+        if (cell) actOnViewedCell(role,...cell);
+      });
+      canvas.addEventListener('pointermove', event => showBoardPreview(role,event));
+      canvas.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch') showBoardPreview(role,event,true);
+      });
+      const hidePreview = () => {
+        if (preview?.role !== role) return;
+        const linked = preview.cut || preview.match;
+        preview = undefined;
+        drawBoard(role);
+        if (linked) redrawLinkedPreview(role);
+      };
+      canvas.addEventListener('pointerleave',hidePreview);
+      canvas.addEventListener('pointercancel',hidePreview);
+    }
+
+    document.addEventListener('keydown', event => {
+      if (story.open || rules.open || imprintDialog.open || demoPicker.open || event.target === chapterPicker || event.ctrlKey || event.altKey || event.metaKey) return;
+      const key = event.key.toLowerCase();
+      if (cameraKeys[key] && adjustCamera(cameraKeys[key])) {
+        event.preventDefault();
+        return;
+      }
+      if (chapterIndex === perspectiveIndex || finished()) return;
+      const move = directions[event.key];
+      if (move) {
+        event.preventDefault();
+        const navigating = Boolean(itinerary);
+        stopRoute();
+        step(active, ...move);
+        if (navigating) drawBoard(active);
+      } else if (key === 'q' && !event.repeat) {
+        event.preventDefault();
+        pickRole(active === 'child' ? 'boat' : 'child');
+      } else if (key === 'e' && !event.repeat) {
+        const command = interaction(active);
+        if (command) {
+          event.preventDefault();
+          stopRoute();
+          command.action();
+        }
+      }
+    });
+
+    interact.addEventListener('click', () => { stopRoute(); interaction(active)?.action(); });
+    function restore(entry, feedback) {
+      stopRoute();
+      clearActionPaint();
+      stopReunion();
+      stopTrailAnimation();
+      state = entry.state;
+      active = entry.active;
+      riverSound.theme(chapterIndex,state.positions.child.depth ?? state.positions.boat.depth ?? 0);
+      offerRecovery = false;
+      render();
+      say(feedback);
+    }
+
+    undo.addEventListener('click', () => {
+      if (!history.length) return;
+      restore(history.pop(), '已撤回上一步。');
+    });
+    recover.addEventListener('click', () => {
+      if (recover.hidden) return;
+      const retryTrail = chapter.trail && state.trailPrint !== null && !trailComplete(state.trailPrint);
+      const index = history.findLastIndex(entry => retryTrail
+        ? entry.state.positions.boat.space === 'stamp' && entry.state.boatTrail.length === 1 && entry.state.boatTrail[0] === portals.boat.edges[0].index
+        : entry.state.cuts.stamp.length === 0);
+      if (index < 0) return;
+      const [entry] = history.splice(index);
+      if (retryTrail) entry.active = 'boat';
+      restore(entry, retryTrail ? '回到了岔口。让船经过 Ⅰ 和 Ⅱ，再靠岸拓印。'
+        : chapter.press ? '回到了下刀前。可以先开船去缆桩压印。' : '回到了下刀前。可以先让渡船通过窄口。');
+    });
+    reset.addEventListener('click', () => openChapter(chapterIndex));
+    layerSwitch.addEventListener('click', () => setLayer(!reliefMode));
+    next.addEventListener('click', () => {
+      if (demoMode) return showDemoPicker('两条路都已走通。可以换一个玩法继续体验。', true);
+      openChapter((chapterIndex + 1) % chapterTotal);
+      focusChapter();
+    });
+
+    for (let index = 0; index < chapterTotal; index++) {
+      const label = index === perspectiveIndex ? '转一面山城' : chapters[index > perspectiveIndex ? index - 1 : index].name;
+      chapterPicker.add(new Option(label, String(index)));
+    }
+    chapterPicker.addEventListener('change', () => openChapter(Number(chapterPicker.value)));
+
+    woodGrain.addEventListener('load', () => {
+      terrainLayers.child.key = '';
+      if (chapterIndex !== perspectiveIndex) drawBoard('child');
+    });
+    refreshPaperWash();
+    valley.addEventListener('load', () => {
+      refreshPaperWash();
+      terrainLayers.boat.key = '';
+      if (chapterIndex !== perspectiveIndex) drawBoard('boat');
+    });
+    for (const source of [sceneDusk, sceneWoodcut]) {
+      source.addEventListener('load', () => { if (chapterIndex !== perspectiveIndex) renderScene(); });
+    }
+
+    viewPrint.addEventListener('click', () => {
+      if (viewPrint.hidden) return;
+      scene.focus({ preventScroll: true });
+      scene.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
+
+    document.querySelector('#save-picture').addEventListener('click', () => {
+      if (printActions.hidden) return;
+      const filename = `给外婆留一条江-${sceneName.textContent}.png`;
+      photo.toBlob(blob => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
+    });
+    document.querySelector('#print-picture').addEventListener('click', () => {
+      if (!printActions.hidden) window.print();
+    });
+
+    function showStoryLine(index) {
+      clearTimeout(storyTimer);
+      const lines = storyClips[clip].lines;
+      lineIndex = index;
+      story.dataset.shot = String(index);
+      storyLine.textContent = lines[index];
+      storyNext.hidden = index === lines.length - 1;
+      if (!storyNext.hidden) storyTimer = setTimeout(() => showStoryLine(index + 1), 3500);
+    }
+
+    function openRules(firstVisit = false) {
+      stopRoute();
+      preview = undefined;
+      if (chapterIndex !== perspectiveIndex) for (const role of roles) drawBoard(role);
+      closeRules.textContent = firstVisit ? '开始游戏' : '继续游戏';
+      rules.showModal();
+    }
+
+    function openStory(kind, firstVisit = false) {
+      stopRoute();
+      preview = undefined;
+      if (chapterIndex !== perspectiveIndex) for (const role of roles) drawBoard(role);
+      const data = storyClips[kind];
+      clip = kind;
+      showRulesAfterStory = firstVisit;
+      story.dataset.clip = kind;
+      storyTitle.textContent = data.title;
+      storyClose.textContent = firstVisit ? '查看玩法' : kind === 'opening' ? '返回游戏' : '返回印画';
+      storyImage.src = (kind === 'opening' ? sceneDusk : sceneReunion).src;
+      storyImage.classList.remove('playing');
+      if (!story.open) story.showModal();
+      void storyImage.offsetWidth;
+      storyImage.classList.add('playing');
+      showStoryLine(0);
+    }
+
+    storyNext.addEventListener('click', () => showStoryLine(lineIndex + 1));
+    storyClose.addEventListener('click', () => story.close());
+    story.addEventListener('close', () => {
+      if (story.open) return;
+      clearTimeout(storyTimer);
+      if (showRulesAfterStory) {
+        showRulesAfterStory = false;
+        openRules(true);
+      }
+    });
+    document.querySelector('#open-rules').addEventListener('click', () => openRules());
+    closeRules.addEventListener('click', () => rules.close());
+    rules.addEventListener('close', () => {
+      if (!rules.open && closeRules.textContent === '开始游戏') chapterTitle.focus({ preventScroll: true });
+    });
+    document.querySelector('#replay-opening').addEventListener('click', () => openStory('opening'));
+    replayEnding.addEventListener('click', () => openStory('ending'));
+
+    function showDemoPicker(message = '选择一个玩法片段，从关键一步开始操作。', completed = false) {
+      stopRoute();
+      document.querySelector('#demo-message').textContent = message;
+      demoPicker.dataset.completed = String(completed);
+      if (!demoPicker.open) demoPicker.showModal();
+    }
+
+    openChapter(0);
+    if (demoMode) {
+      const launcher = document.querySelector('#demo-launcher');
+      launcher.hidden = false;
+      launcher.addEventListener('click', () => showDemoPicker());
+      demoPicker.addEventListener('cancel', event => {
+        if (demoPicker.dataset.completed === 'true') event.preventDefault();
+      });
+      perspectiveStage.querySelector('.chapter-count').textContent = '演示片段';
+      for (const choice of demoPicker.querySelectorAll('[data-demo-chapter]')) {
+        choice.addEventListener('click', () => {
+          demoPicker.close();
+          openChapter(Number(choice.dataset.demoChapter));
+          focusChapter();
+        });
+      }
+      showDemoPicker();
+    } else {
+      openStory('opening', true);
+    }
+  </script>
+</body>
+</html>
